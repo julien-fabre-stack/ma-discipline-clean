@@ -67,4 +67,21 @@ describe('exportForClaude', () => {
     expect(out).not.toContain('undefined');
     expect(out).not.toMatch(/^(Eau|Mesures|Habitudes|Note) :/m);
   });
+  it('suit la frise : jour off, statut et période', () => {
+    const data = defaultAppData();
+    const status = data.agenda.statuses[0];
+    data.agenda.activities = [{ id: 'vac', label: 'Vacances test', color: '#fff' }];
+    data.agenda.periods = [
+      { id: '1', kind: 'cycle', catId: 'off', start: '2026-01-05', end: '2026-01-06' },
+      { id: '2', kind: 'status', catId: status.id, start: '2026-01-05', end: '2026-01-05' },
+      { id: '3', kind: 'activity', catId: 'vac', start: '2026-01-05', end: '2026-01-05' },
+    ];
+    data.days = { '2026-01-06': { habits: { sport: true } } };
+    const out = exportForClaude(data, '2026-01-05', '2026-01-08');
+    expect(out).toContain(`lun. 5 janv. | Semaine off ---\nContexte : ${status.label}, Vacances test\nNutrition`);
+    expect(out).toContain('Sport : repos prévu (off)');
+    // Off mais sport fait : compté. Off sans sport : exclu du total.
+    expect(out).toContain('Sport : 1/3 jours (+ 1 off, non comptés)');
+    expect(out).toContain('jeu. 8 janv. | Séance ---');
+  });
 });

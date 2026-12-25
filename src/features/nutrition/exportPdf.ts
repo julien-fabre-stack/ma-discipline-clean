@@ -1,7 +1,8 @@
 import type { AppData, DayMeasures, Exercise } from '@/types';
 import type { DayTotals, Macros } from '@/lib/nutrition';
 import { parseKey, addDays, dateKey } from '@/lib/utils';
-import { dayTypeFor, workoutsForDay } from '@/lib/workouts';
+import { dayTypeFor, sportStatus, workoutsForDay } from '@/lib/workouts';
+import { activitiesOf, statusOf } from '@/lib/agenda';
 import { dayTotals, macrosOf } from '@/lib/nutrition';
 import { measuresLine, measuresSummary } from '@/lib/measures';
 
@@ -126,7 +127,7 @@ export function exportForClaude(data: AppData, startKey: string, endKey: string)
 
   const dayLines: string[] = [];
   let totalKcal = 0, totalP = 0, totalC = 0, totalF = 0;
-  let loggedCount = 0, sportCount = 0;
+  let loggedCount = 0, sportCount = 0, offCount = 0;
   let totalWater = 0, waterDays = 0;
   const habitList = data.habits || [];
   const measuresList: (DayMeasures | undefined)[] = [];
@@ -148,6 +149,10 @@ export function exportForClaude(data: AppData, startKey: string, endKey: string)
 
     const sportDone = Boolean(habits['sport']);
     if (sportDone) sportCount++;
+    // La frise prime sur la semaine type : un jour « off » n'est pas une
+    // séance ratée. S'il y a eu du sport quand même, il compte normalement.
+    const isOff = sportStatus(data, k) === 'off';
+    if (isOff && !sportDone) offCount++;
 
     // Cumul des quantités d'aliments du jour (tous repas confondus).
     const dayMeals: Partial<Record<string, { id: string; qty: number }[]>> = dayEntry.meals || {};
@@ -168,8 +173,13 @@ export function exportForClaude(data: AppData, startKey: string, endKey: string)
       wodNames.push(w.name);
     }
 
-    let line = `\n--- ${label} | ${typeLabel} ---`;
-    if (wodNames.length) line += `\nWorkout : ${wodNames.join(' + ')}`;
+    let line = `\n--- ${label} | ${isOff ? 'Semaine off' : typeLabel} ---`;
+    const frise = [
+      statusOf(data.agenda, k)?.label,
+      ...activitiesOf(data.agenda, k).map((a) => a.label),
+    ].filter(Boolean);
+    if (frise.length) line += `\nContexte : ${frise.join(', ')}`;
+    if (wodNames.length && !(isOff && !sportDone)) line += `\nWorkout : ${wodNames.join(' + ')}`;
     if (dt.logged) {
       const vqr = Math.round((dt.grand.kcal / target) * 100);
       line += `\nCalories : ${Math.round(dt.grand.kcal)} kcal (VQR ${vqr}% · objectif ${target})`;
@@ -179,7 +189,7 @@ export function exportForClaude(data: AppData, startKey: string, endKey: string)
     } else {
       line += `\nNutrition : non renseignée`;
     }
-    line += `\nSport : ${sportDone ? '✓' : '✗'}`;
+    line += `\nSport : ${sportDone ? '✓' : isOff ? 'repos prévu (off)' : '✗'}`;
     // Absence de saisie = « rien d'écrit », jamais 0 : l'analyse ne doit pas
     // confondre un oubli de saisie avec une vraie valeur nulle.
     if (dayEntry.water) {
@@ -209,7 +219,8 @@ export function exportForClaude(data: AppData, startKey: string, endKey: string)
     ...measuresSummary(measuresList),
   ];
   const avgF = loggedCount ? Math.round(totalF / loggedCount) : 0;
-  const activeDays = days.filter((k) => k <= today).length;
+  // Jours off sans sport exclus : ils ne doivent pas plomber la régularité.
+  const activeDays = days.filter((k) => k <= today).length - offCount;
 
   // Liste des aliments consommés sur la période, quantités totales + macros,
   // triée par apport calorique décroissant (les gros contributeurs d'abord).
@@ -250,7 +261,7 @@ ${dayLines.join('\n')}
 === MOYENNES SUR LA PÉRIODE ===
 Calories moy (jours renseignés) : ${avgKcal} kcal
 Protéines moy : ${avgP}g | Glucides moy : ${avgC}g | Lipides moy : ${avgF}g
-Sport : ${sportCount}/${activeDays} jours${summaryLines.length ? '\n' + summaryLines.join('\n') : ''}
+Sport : ${sportCount}/${activeDays} jours${offCount ? ` (+ ${offCount} off, non comptés)` : ''}${summaryLines.length ? '\n' + summaryLines.join('\n') : ''}
 ${foodLines.length ? `\n=== ALIMENTS CONSOMMÉS SUR LA PÉRIODE (quantités totales) ===\n${foodLines.join('\n')}\n` : ''}${annexLines.length ? `\n=== ANNEXE — CONTENU DES WORKOUTS ===${annexLines.join('\n')}` : ''}
 
 === CONSIGNE POUR CLAUDE ===

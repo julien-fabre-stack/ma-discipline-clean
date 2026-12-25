@@ -1,8 +1,9 @@
-import type { AppData, Exercise } from '@/types';
+import type { AppData, DayMeasures, Exercise } from '@/types';
 import type { DayTotals, Macros } from '@/lib/nutrition';
 import { parseKey, addDays, dateKey } from '@/lib/utils';
 import { dayTypeFor, workoutsForDay } from '@/lib/workouts';
 import { dayTotals, macrosOf } from '@/lib/nutrition';
+import { measuresLine, measuresSummary } from '@/lib/measures';
 
 /** Échappe les caractères HTML d'une valeur utilisateur avant interpolation. */
 function escapeHtml(v: string): string {
@@ -126,6 +127,9 @@ export function exportForClaude(data: AppData, startKey: string, endKey: string)
   const dayLines: string[] = [];
   let totalKcal = 0, totalP = 0, totalC = 0, totalF = 0;
   let loggedCount = 0, sportCount = 0;
+  let totalWater = 0, waterDays = 0;
+  const habitList = data.habits || [];
+  const measuresList: (DayMeasures | undefined)[] = [];
   // Agrégat des aliments consommés sur la période : id → quantité totale.
   // Permet à l'analyse (Claude) de relier les macros aux aliments réels.
   const foodQty = new Map<string, number>();
@@ -176,12 +180,34 @@ export function exportForClaude(data: AppData, startKey: string, endKey: string)
       line += `\nNutrition : non renseignée`;
     }
     line += `\nSport : ${sportDone ? '✓' : '✗'}`;
+    // Absence de saisie = « rien d'écrit », jamais 0 : l'analyse ne doit pas
+    // confondre un oubli de saisie avec une vraie valeur nulle.
+    if (dayEntry.water) {
+      line += `\nEau : ${dayEntry.water} L`;
+      totalWater += dayEntry.water;
+      waterDays++;
+    }
+    const mLine = measuresLine(dayEntry.measures);
+    if (mLine) line += `\nMesures : ${mLine}`;
+    measuresList.push(dayEntry.measures);
+    const doneHabits = habitList.filter((h) => habits[h.id]);
+    if (doneHabits.length) {
+      const missed = habitList.filter((h) => !habits[h.id]);
+      line += `\nHabitudes : ${doneHabits.length}/${habitList.length} · faites : ${doneHabits.map((h) => h.label).join(', ')}`;
+      if (missed.length) line += ` · non cochées : ${missed.map((h) => h.label).join(', ')}`;
+    }
+    const note = (dayEntry.note || '').trim();
+    if (note) line += `\nNote : ${note.replace(/\s*\n\s*/g, ' / ')}`;
     dayLines.push(line);
   }
 
   const avgKcal = loggedCount ? Math.round(totalKcal / loggedCount) : 0;
   const avgP = loggedCount ? Math.round(totalP / loggedCount) : 0;
   const avgC = loggedCount ? Math.round(totalC / loggedCount) : 0;
+  const summaryLines = [
+    ...(waterDays ? [`Eau moy : ${(totalWater / waterDays).toFixed(2)} L · ${waterDays} jour${waterDays > 1 ? 's' : ''}`] : []),
+    ...measuresSummary(measuresList),
+  ];
   const avgF = loggedCount ? Math.round(totalF / loggedCount) : 0;
   const activeDays = days.filter((k) => k <= today).length;
 
@@ -224,11 +250,14 @@ ${dayLines.join('\n')}
 === MOYENNES SUR LA PÉRIODE ===
 Calories moy (jours renseignés) : ${avgKcal} kcal
 Protéines moy : ${avgP}g | Glucides moy : ${avgC}g | Lipides moy : ${avgF}g
-Sport : ${sportCount}/${activeDays} jours
+Sport : ${sportCount}/${activeDays} jours${summaryLines.length ? '\n' + summaryLines.join('\n') : ''}
 ${foodLines.length ? `\n=== ALIMENTS CONSOMMÉS SUR LA PÉRIODE (quantités totales) ===\n${foodLines.join('\n')}\n` : ''}${annexLines.length ? `\n=== ANNEXE — CONTENU DES WORKOUTS ===${annexLines.join('\n')}` : ''}
 
 === CONSIGNE POUR CLAUDE ===
-Analyse ce bilan (nutrition, régularité sportive, cohérence avec mes objectifs).
+Analyse ce bilan (nutrition, régularité sportive, récupération, cohérence avec mes objectifs).
+Croise les mesures (poids, pas, sommeil, pouls au repos) avec la nutrition et le sport.
+Pas, sommeil et pouls viennent d'une bague connectée d'entrée de gamme : raisonne en
+moyennes, pas sur un jour isolé. Une donnée absente = non saisie, pas zéro.
 Si tu recommandes d'ajuster mes objectifs caloriques ou d'hydratation, termine
 ta réponse par ce bloc EXACT (une valeur par ligne, uniquement les lignes à
 modifier) — je le collerai dans l'app pour appliquer les ajustements :

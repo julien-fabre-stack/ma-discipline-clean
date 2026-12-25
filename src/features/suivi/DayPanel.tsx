@@ -4,9 +4,11 @@ import type { AppDataPatch } from '@/lib/useAppData';
 import { DEFAULT_HABITS, RDV_COLORS } from '@/lib/defaults';
 import { activitiesOf, anniversariesOf, eventsOf, statusOf, upcomingAnniversaries } from '@/lib/agenda';
 import { sportStatus } from '@/lib/workouts';
+import type { MeasureKey } from '@/lib/measures';
 import { parseKey, uid } from '@/lib/utils';
 import { useTheme } from '@/shared/theme/ThemeProvider';
 import { Collapsible, Icon, useConfirm } from '@/shared/ui';
+import { MeasuresForm } from './MeasuresForm';
 
 export interface DayPanelProps {
   data: AppData;
@@ -34,7 +36,7 @@ export function DayPanel({ data, update, dayKey, today }: DayPanelProps) {
   const dh = day.habits && !Array.isArray(day.habits) ? day.habits : {};
   const [newTodo, setNewTodo] = useState('');
   const [evtDraft, setEvtDraft] = useState<EventDraft | null>(null);
-  const [open, setOpen] = useState({ habits: false, rdv: false, todo: false, note: false });
+  const [open, setOpen] = useState({ habits: false, measures: false, rdv: false, todo: false, note: false });
   const toggle = (k: keyof typeof open) => setOpen((o) => ({ ...o, [k]: !o[k] }));
 
   // État optimiste local des cases d'habitudes : la case bascule INSTANTANÉMENT
@@ -139,6 +141,13 @@ export function DayPanel({ data, update, dayKey, today }: DayPanelProps) {
     });
     setOptHabits((o) => ({ ...o, [id]: nextVal })); // réponse visuelle immédiate
   };
+  const setMeasure = (key: MeasureKey, value: number | undefined) =>
+    update((prev) => {
+      const cur = prev.days[dayKey] || {};
+      const d = { ...(prev.days || {}) };
+      d[dayKey] = { ...cur, measures: { ...(cur.measures || {}), [key]: value } };
+      return { days: d };
+    });
   const addTodo = () => {
     const text = newTodo.trim();
     if (!text) return;
@@ -207,6 +216,8 @@ export function DayPanel({ data, update, dayKey, today }: DayPanelProps) {
     year: 'numeric',
   });
   const doneCount = habits.filter((h) => habitChecked(h.id)).length;
+  const measures = day.measures || {};
+  const measuredCount = Object.values(measures).filter((v) => v != null).length;
   const openTodos = todos.filter((t) => !t.done).length;
 
   return (
@@ -314,6 +325,10 @@ export function DayPanel({ data, update, dayKey, today }: DayPanelProps) {
             </button>
           ))}
         </div>
+      </Collapsible>
+
+      <Collapsible title="Mesures" badge={measuredCount ? `${measuredCount}/4` : null} open={open.measures} onToggle={() => toggle('measures')}>
+        <MeasuresForm key={dayKey} measures={measures} onSave={setMeasure} />
       </Collapsible>
 
       <Collapsible title="Rendez-vous" badge={evts.length || null} open={open.rdv} onToggle={() => toggle('rdv')}>

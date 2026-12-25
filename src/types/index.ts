@@ -127,12 +127,21 @@ export interface Todo {
   done: boolean;
 }
 
+/** Mesures santé d'un jour. Champ absent = pas de donnée (jamais 0). */
+export interface DayMeasures {
+  weight?: number; // kg
+  steps?: number;
+  sleep?: number;  // minutes, nuit qui se termine ce jour-là
+  rhr?: number;    // pouls au repos, bpm
+}
+
 export interface DayEntry {
   meals?: Meals;
   water?: number;
   habits?: DayHabits;
   todos?: Todo[];
   note?: string;
+  measures?: DayMeasures;
 }
 
 export type DaysMap = Record<string, DayEntry>;

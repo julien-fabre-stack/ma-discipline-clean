@@ -3,6 +3,7 @@ import type { AppData } from '@/types';
 import type { AppDataPatch } from '@/lib/useAppData';
 import type { RingStatus } from '@/lib/useRingSync';
 import { ringUrls, createRingAccess, revokeRingAccess } from '@/lib/ringRemote';
+import { ringRecipe } from '@/lib/ringRecipe';
 import { measuresLine } from '@/lib/measures';
 import { parseKey } from '@/lib/utils';
 import { useTheme } from '@/shared/theme/ThemeProvider';
@@ -143,8 +144,19 @@ export function RingSettings({ data, update, online, ready, status, sync }: Ring
       </div>
 
       <div className="rounded-2xl p-4 mb-4" style={card}>
-        <div className="text-xs tracking-widest uppercase mb-1" style={{ color: C.dim }}>À coller dans le raccourci</div>
-        <div className="text-xs mb-3" style={{ color: C.dim }}>Ne partage ni ces valeurs, ni le raccourci.</div>
+        <div className="text-xs tracking-widest uppercase mb-3" style={{ color: C.dim }}>Raccourci iPhone</div>
+        <button
+          onClick={() => copy('Raccourci', ringRecipe({ ...urls, email: access.email, password: access.password }))}
+          className="w-full py-3 rounded-xl font-semibold text-sm flex items-center justify-center gap-2"
+          style={{ background: copied === 'Raccourci' ? C.ok : dawn, color: '#1A1206' }}
+        >
+          <Icon name={copied === 'Raccourci' ? 'check' : 'copy'} size={16} />
+          {copied === 'Raccourci' ? 'Copié !' : 'Copier le raccourci complet'}
+        </button>
+        <div className="text-xs mt-3 mb-4 leading-relaxed" style={{ color: C.dim }}>
+          Colle-le dans Raccourcis → + → « Décrire un raccourci ». Il contient ton accès : ne le partage pas.
+        </div>
+        <div className="text-xs mb-2" style={{ color: C.dim }}>Ou valeur par valeur :</div>
         {items.map(([label, value]) => (
           <button
             key={label}

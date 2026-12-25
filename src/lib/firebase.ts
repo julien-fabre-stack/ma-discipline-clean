@@ -15,7 +15,7 @@ import {
  * Configuration Firebase du projet `snake-s-rule`.
  * Identique à la v1 — même projet, mêmes données.
  */
-const firebaseConfig = {
+export const firebaseConfig = {
   apiKey: 'AIzaSyBI5nQ9umTNerRPiXxdhJdCsxKLrV1xvss',
   authDomain: 'snake-s-rule.firebaseapp.com',
   projectId: 'snake-s-rule',

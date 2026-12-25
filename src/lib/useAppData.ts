@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  deleteField,
   doc,
+  FieldPath,
   onSnapshot,
   setDoc,
+  updateDoc,
   type DocumentReference,
 } from 'firebase/firestore';
 import { db } from './firebase';
@@ -114,6 +117,8 @@ export function useAppData(uid: string | null): UseAppDataResult {
   // L'écriture abandonnée n'est pas perdue : la garde repush-local la
   // re-poussera à la prochaine session de cet utilisateur.
   const genRef = useRef(0);
+  // Mois dont l'archivage est en cours (évite de le relancer à chaque snapshot).
+  const archiving = useRef(new Set<string>());
 
   useEffect(() => { dataRef.current = data; }, [data]);
 
@@ -278,21 +283,36 @@ export function useAppData(uid: string | null): UseAppDataResult {
           if (db) {
             const gen = genRef.current;
             Object.entries(byMonth).forEach(([m, obj]) => {
+              const jobKey = `${uid}/${m}`;
+              if (archiving.current.has(jobKey)) return;
+              archiving.current.add(jobKey);
               const archiveRef = doc(db!, 'users', uid, 'archive', m);
               const attempt = (retries: number) =>
                 setDoc(archiveRef, stripUndefined(obj), { merge: true })
-                  .then(() => {
+                  .then(async () => {
+                    // Archive confirmée par le serveur : on peut alors, et
+                    // seulement alors, retirer ces jours du document principal.
+                    // setDoc(merge) ne supprime rien : sans ça ils y restaient
+                    // pour toujours et le document grossissait vers la limite
+                    // de 1 Mo.
+                    const [first, ...rest] = Object.keys(obj).map((k) => new FieldPath('days', k));
+                    await updateDoc(ref, first, deleteField(), ...rest.flatMap((p) => [p, deleteField()]));
+                    archiving.current.delete(jobKey);
                     // Un archivage réussi efface la bannière d'erreur : avant,
                     // setArchiveError(m) n'était JAMAIS remis à null et la
                     // bannière restait affichée à vie.
                     if (gen === genRef.current) setArchiveError(null);
                   })
                   .catch((e) => {
-                    if (gen !== genRef.current) return; // uid changé : abandon
+                    if (gen !== genRef.current) {
+                      archiving.current.delete(jobKey);
+                      return; // uid changé : abandon
+                    }
                     if (retries > 0) {
                       setTimeout(() => attempt(retries - 1), 5000);
                     } else {
                       console.warn('Archivage échoué définitivement pour', m, e);
+                      archiving.current.delete(jobKey);
                       setArchiveError(m);
                     }
                   });
@@ -300,8 +320,9 @@ export function useAppData(uid: string | null): UseAppDataResult {
             });
           }
 
-          // Écriture du document élagué via le planificateur unique.
-          scheduleSave(ref, next);
+          // Pas de réécriture du document ici : elle ne supprimait rien (merge)
+          // et relançait un snapshot, donc un élagage, en boucle.
+          if (!saveLocal(uid, next)) setLocalCacheError(true);
         } else {
           dataRef.current = base;
           setData(base);

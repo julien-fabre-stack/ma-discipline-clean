@@ -54,8 +54,9 @@ export function TrainingSettings({ data, update }: TrainingSettingsProps) {
       const nwt = { ...(prev.weekTemplate || {}) };
       Object.keys(nwt).forEach((k) => {
         const arr = (nwt[+k] || []).filter((x) => x !== id);
-        if (arr.length) nwt[+k] = arr;
-        else delete nwt[+k];
+        // Tableau vide et non clé supprimée : l'écriture Firestore fusionne,
+        // une clé retirée reviendrait à la synchro suivante.
+        nwt[+k] = arr;
       });
       return { workouts: getWorkouts(prev).filter((w) => w.id !== id), weekTemplate: nwt };
     });
@@ -67,8 +68,7 @@ export function TrainingSettings({ data, update }: TrainingSettingsProps) {
       const cur = pwt[wd] || [];
       const nwt = { ...pwt };
       const next = cur.includes(wid) ? cur.filter((x) => x !== wid) : [...cur, wid];
-      if (next.length) nwt[wd] = next;
-      else delete nwt[wd];
+      nwt[wd] = next; // vide = repos ; ne pas supprimer la clé (cf. plus haut)
       return { weekTemplate: nwt };
     });
 

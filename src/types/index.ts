@@ -127,12 +127,23 @@ export interface Todo {
   done: boolean;
 }
 
-/** Mesures santé d'un jour. Champ absent = pas de donnée (jamais 0). */
+/**
+ * Mesures santé d'un jour. Absent ou null = pas de donnée (jamais 0).
+ * Une valeur effacée est stockée `null`, pas retirée : l'écriture Firestore
+ * fusionne (merge), donc un champ simplement retiré réapparaîtrait.
+ */
 export interface DayMeasures {
-  weight?: number; // kg
-  steps?: number;
-  sleep?: number;  // minutes, nuit qui se termine ce jour-là
-  rhr?: number;    // pouls au repos, bpm
+  weight?: number | null; // kg
+  steps?: number | null;
+  sleep?: number | null;  // minutes, nuit qui se termine ce jour-là
+  rhr?: number | null;    // pouls au repos, bpm
+}
+
+/** Compte Firebase séparé, réservé au raccourci iPhone (synchro bague). */
+export interface RingAccess {
+  uid: string;
+  email: string;
+  password: string;
 }
 
 export interface DayEntry {
@@ -142,6 +153,8 @@ export interface DayEntry {
   todos?: Todo[];
   note?: string;
   measures?: DayMeasures;
+  /** Dernières valeurs importées de la bague (repère les corrections à la main). */
+  measuresAuto?: DayMeasures;
 }
 
 export type DaysMap = Record<string, DayEntry>;
@@ -261,6 +274,9 @@ export interface AppData {
 
   /** Dernier import « bilan Claude » appliqué (réglages nutrition). */
   lastBilanImport?: BilanImportInfo;
+
+  /** Accès de la synchro bague ; null/absent = désactivée. */
+  ringAccess?: RingAccess | null;
 
   // Apparence
   theme?: ThemeId;

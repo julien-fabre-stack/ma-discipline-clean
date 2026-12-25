@@ -141,7 +141,7 @@ export function DayPanel({ data, update, dayKey, today }: DayPanelProps) {
     });
     setOptHabits((o) => ({ ...o, [id]: nextVal })); // réponse visuelle immédiate
   };
-  const setMeasure = (key: MeasureKey, value: number | undefined) =>
+  const setMeasure = (key: MeasureKey, value: number | null) =>
     update((prev) => {
       const cur = prev.days[dayKey] || {};
       const d = { ...(prev.days || {}) };

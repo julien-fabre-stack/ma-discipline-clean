@@ -3,6 +3,7 @@ import { onAuthStateChanged, signOut, type User } from 'firebase/auth';
 import { auth, firebaseReady } from '@/lib/firebase';
 import { useAppData, type AppDataPatch } from '@/lib/useAppData';
 import { useOnlineStatus } from '@/lib/useOnlineStatus';
+import { useRingSync } from '@/lib/useRingSync';
 import { useToday } from '@/lib/useToday';
 import { expandSession, getWorkouts, workoutForDay } from '@/lib/workouts';
 import { ThemeProvider, useTheme } from '@/shared/theme/ThemeProvider';
@@ -47,6 +48,7 @@ function AuthedApp({
  archiveError,
  localCacheError,
  syncError,
+ serverReady,
  onLogout,
 }: {
  data: AppData;
@@ -56,6 +58,7 @@ function AuthedApp({
  archiveError: string | null;
  localCacheError: boolean;
  syncError: string | null;
+ serverReady: boolean;
  onLogout: () => void;
 }) {
  const { C, dawn, hexA, glowShadow, tabTransition } = useTheme();
@@ -68,6 +71,7 @@ function AuthedApp({
  // plan (avant : dateKey() au render → écritures sur la veille si la PWA
  // restait ouverte plusieurs jours).
  const today = useToday();
+ const ring = useRingSync(data, update, serverReady);
  const todayWorkout = workoutForDay(data, today);
  const runnerWorkout = runner
    ? getWorkouts(data).find((w) => w.id === runner.wid) || todayWorkout
@@ -245,6 +249,9 @@ function AuthedApp({
            update={update}
            online={online}
            pendingWrites={pendingWrites}
+           serverReady={serverReady}
+           ringStatus={ring.status}
+           ringSync={ring.sync}
            onClose={() => setSettingsOpen(false)}
            onLogout={() => {
              onLogout();
@@ -348,6 +355,7 @@ export function App() {
          archiveError={appData.archiveError}
          localCacheError={appData.localCacheError}
          syncError={appData.syncError}
+         serverReady={appData.serverReady}
          onLogout={() => { try { localStorage.removeItem('last_uid'); } catch { /* */ } if (auth) signOut(auth); }}
        />
      </ConfirmProvider>
@@ -365,6 +373,7 @@ function AppGate({
  archiveError,
  localCacheError,
  syncError,
+ serverReady,
  onLogout,
 }: {
  authReady: boolean;
@@ -376,6 +385,7 @@ function AppGate({
  archiveError: string | null;
  localCacheError: boolean;
  syncError: string | null;
+ serverReady: boolean;
  onLogout: () => void;
 }) {
  const { C } = useTheme();
@@ -419,6 +429,7 @@ function AppGate({
      archiveError={archiveError}
      localCacheError={localCacheError}
      syncError={syncError}
+     serverReady={serverReady}
      onLogout={onLogout}
    />
  );

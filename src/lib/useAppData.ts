@@ -40,6 +40,8 @@ export interface UseAppDataResult {
    * locales — d'où une synchro « bloquée » à une date passée.
    */
   syncError: string | null;
+  /** Vrai dès que le SERVEUR (pas le cache) a répondu pour cet utilisateur. */
+  serverReady: boolean;
 }
 
 const SAVE_DEBOUNCE_MS = 400;
@@ -84,6 +86,7 @@ export function useAppData(uid: string | null): UseAppDataResult {
   const [archiveError, setArchiveError] = useState<string | null>(null);
   const [localCacheError, setLocalCacheError] = useState(false);
   const [syncError, setSyncError] = useState<string | null>(null);
+  const [serverReady, setServerReady] = useState(false);
 
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const docRef = useRef<DocumentReference | null>(null);
@@ -186,6 +189,7 @@ export function useAppData(uid: string | null): UseAppDataResult {
   }, [flushNow]);
 
   useEffect(() => {
+    setServerReady(false);
     if (!uid || !db) {
       setData(null);
       dataRef.current = null;
@@ -210,6 +214,7 @@ export function useAppData(uid: string | null): UseAppDataResult {
       { includeMetadataChanges: true },
       (snap) => {
         setPendingWrites(snap.metadata.hasPendingWrites);
+        if (!snap.metadata.fromCache) setServerReady(true);
 
         // Validation Zod AVANT migrateData : n'attrape que les formes
         // impossibles à digérer (données corrompues), pas les documents
@@ -363,5 +368,5 @@ export function useAppData(uid: string | null): UseAppDataResult {
     }
   }, [scheduleSave]);
 
-  return { data, update, pendingWrites, archiveError, localCacheError, syncError };
+  return { data, update, pendingWrites, archiveError, localCacheError, syncError, serverReady };
 }

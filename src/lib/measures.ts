@@ -20,10 +20,10 @@ export interface MeasureField {
 
 /** Bornes exprimées dans l'unité de stockage (sommeil en minutes). */
 export const MEASURE_FIELDS: MeasureField[] = [
-  { key: 'weight', label: 'Poids (kg)', placeholder: '77,9', min: 30, max: 300 },
-  { key: 'steps', label: 'Pas', placeholder: '10000', min: 0, max: 100000 },
-  { key: 'sleep', label: 'Sommeil', placeholder: '7h30', min: 0, max: 1200 },
-  { key: 'rhr', label: 'Pouls repos', placeholder: '55', min: 25, max: 150 },
+  { key: 'weight', label: 'Poids (kg)', placeholder: '—', min: 30, max: 300 },
+  { key: 'steps', label: 'Pas', placeholder: '—', min: 0, max: 100000 },
+  { key: 'sleep', label: 'Sommeil', placeholder: '—', min: 0, max: 1200 },
+  { key: 'rhr', label: 'Pouls repos', placeholder: '—', min: 25, max: 150 },
 ];
 
 export type ParsedMeasure =
@@ -62,8 +62,8 @@ export function formatSleep(minutes: number): string {
 }
 
 /** Valeur stockée → texte affiché dans le champ de saisie. */
-export function formatMeasure(key: MeasureKey, value: number | undefined): string {
-  if (value === undefined || value === null) return '';
+export function formatMeasure(key: MeasureKey, value: number | null | undefined): string {
+  if (value == null) return '';
   if (key === 'sleep') return formatSleep(value);
   return String(value).replace('.', ',');
 }

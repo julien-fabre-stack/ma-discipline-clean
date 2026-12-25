@@ -5,7 +5,7 @@ import { useTheme } from '@/shared/theme/ThemeProvider';
 
 export interface MeasuresFormProps {
   measures: DayMeasures;
-  onSave: (key: MeasureKey, value: number | undefined) => void;
+  onSave: (key: MeasureKey, value: number | null) => void;
 }
 
 /**
@@ -31,7 +31,7 @@ export function MeasuresForm({ measures, onSave }: MeasuresFormProps) {
 
 function MeasureRow({ field, value, background, onSave }: {
   field: MeasureField;
-  value: number | undefined;
+  value: number | null | undefined;
   background: string;
   onSave: MeasuresFormProps['onSave'];
 }) {
@@ -55,7 +55,8 @@ function MeasureRow({ field, value, background, onSave }: {
     }
     setInvalid(false);
     setText(formatMeasure(field.key, parsed.value));
-    if (parsed.value !== value) onSave(field.key, parsed.value);
+    const next = parsed.value ?? null;
+    if (next !== (value ?? null)) onSave(field.key, next);
   };
 
   // Changement de jour ou d'onglet pendant la frappe : on sauve avant de partir.

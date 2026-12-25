@@ -10,6 +10,8 @@ import { DashboardSettings } from './DashboardSettings';
 import { ThemeSettings } from './ThemeSettings';
 import { BeginnerQuestionnaire } from './BeginnerQuestionnaire';
 import { HelpSettings } from './HelpSettings';
+import { RingSettings } from './RingSettings';
+import type { RingStatus } from '@/lib/useRingSync';
 
 export interface SettingsProps {
   data: AppData;
@@ -18,15 +20,19 @@ export interface SettingsProps {
   onLogout: () => void;
   online: boolean;
   pendingWrites: boolean;
+  serverReady: boolean;
+  ringStatus: RingStatus;
+  ringSync: (force?: boolean) => void;
 }
 
-type Section = 'profil' | 'training' | 'nutrition' | 'dashboard' | 'apparence' | 'debutant' | 'aide';
+type Section = 'profil' | 'training' | 'nutrition' | 'dashboard' | 'bague' | 'apparence' | 'debutant' | 'aide';
 
 const MENUS: [Section, IconName, string, string][] = [
   ['profil', 'user', 'Data opérateur', 'Nom, âge, photo, objectifs'],
   ['training', 'dumbbell', 'Training', 'Séances & semaine type'],
   ['nutrition', 'apple', 'Nutrition', 'Objectifs caloriques & eau'],
   ['dashboard', 'calendar', 'Tableau de bord', 'Habitudes & agenda'],
+  ['bague', 'download', 'Synchro bague', 'Pas, sommeil et pouls automatiques'],
   ['apparence', 'palette', 'Apparence', 'Thème, accent, transparence'],
   ['debutant', 'flame', 'Programme débutant', 'Questionnaire & programme IA'],
   ['aide', 'help', 'Aide & FAQ', 'Tuto, principe de fonctionnement'],
@@ -37,6 +43,7 @@ const TITLES: Record<Section, string> = {
   training: 'Training',
   nutrition: 'Nutrition',
   dashboard: 'Tableau de bord',
+  bague: 'Synchro bague',
   apparence: 'Apparence',
   debutant: 'Programme débutant',
   aide: 'Aide & FAQ',
@@ -53,7 +60,7 @@ function formatSyncTime(ts: number): string {
   return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 }
 
-export function Settings({ data, update, onClose, onLogout, online, pendingWrites }: SettingsProps) {
+export function Settings({ data, update, onClose, onLogout, online, pendingWrites, serverReady, ringStatus, ringSync }: SettingsProps) {
   const { C, cardShadow } = useTheme();
   const [section, setSection] = useState<Section | null>(null);
   const prev = useRef<Section | null>(null);
@@ -183,6 +190,9 @@ export function Settings({ data, update, onClose, onLogout, online, pendingWrite
           {sec === 'training' && <TrainingSettings data={data} update={update} />}
           {sec === 'nutrition' && <NutritionSettings data={data} update={update} />}
           {sec === 'dashboard' && <DashboardSettings data={data} update={update} />}
+          {sec === 'bague' && (
+            <RingSettings data={data} update={update} online={online} ready={serverReady} status={ringStatus} sync={ringSync} />
+          )}
           {sec === 'apparence' && <ThemeSettings data={data} update={update} />}
           {sec === 'debutant' && (
             <div className="px-5">

@@ -3,6 +3,7 @@ import type { AppData, Profile } from '@/types';
 import type { AppDataPatch } from '@/lib/useAppData';
 import { ageFrom, dateKey } from '@/lib/utils';
 import { resizeImage } from '@/lib/image';
+import { backupJson, restoreBackup } from '@/lib/backup';
 import { useTheme } from '@/shared/theme/ThemeProvider';
 import { Icon, useConfirm } from '@/shared/ui';
 import { SavingsSettings } from './SavingsSettings';
@@ -40,7 +41,7 @@ export function ProfileSettings({ data, update }: ProfileSettingsProps) {
   };
 
   const exportJSON = () => {
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const blob = new Blob([backupJson(data)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -59,12 +60,13 @@ export function ProfileSettings({ data, update }: ProfileSettingsProps) {
     if (!ok) return;
     try {
       const txt = await file.text();
-      const obj = JSON.parse(txt) as Partial<AppData>;
-      update(obj);
+      const restored = restoreBackup(txt, data);
+      if (!restored) throw new Error('sauvegarde invalide');
+      update(restored);
     } catch {
       await askConfirm({
         title: 'Fichier invalide',
-        message: "Le fichier n'a pas pu être lu.",
+        message: "Ce fichier n'est pas une sauvegarde Ma Discipline valide. Rien n'a été modifié.",
         confirmLabel: 'OK',
         cancelLabel: 'Fermer',
       });

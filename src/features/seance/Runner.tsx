@@ -216,8 +216,9 @@ export function Runner({ steps, startIdx = 0, data, onClose, onProgress, onDone 
         />
       </div>
 
-      <div className="relative z-10 flex-1 flex flex-col items-center justify-center px-6 text-center">
-        <div key={idx} className="fade-enter flex flex-col items-center w-full">
+      {/* mt-auto / mb-auto : centré si ça tient, défilable sinon (petits écrans). */}
+      <div className="relative z-10 flex-1 min-h-0 overflow-y-auto flex flex-col items-center px-6 text-center">
+        <div key={idx} className="fade-enter flex flex-col items-center w-full flex-shrink-0 mt-auto">
           {step.tag && (
             <div
               className="mb-3 px-3 py-1 rounded-full text-xs tracking-wider uppercase"
@@ -232,6 +233,16 @@ export function Runner({ steps, startIdx = 0, data, onClose, onProgress, onDone 
 
           {step.kind === 'rest' ? (
             <>
+              {restDef && (
+                <div className="mb-3 w-full max-w-sm px-1">
+                  <div className="text-2xl font-extrabold leading-tight" style={{ color: textColor }}>
+                    {restDef.terme}
+                  </div>
+                  <div className="mt-2 text-lg leading-snug" style={{ color: hexA(textColor, 0.85) }}>
+                    {restDef.def}
+                  </div>
+                </div>
+              )}
               <div className="relative flex items-center justify-center my-2">
                 <Ring value={remaining} max={step.dur} />
                 <div className="absolute flex flex-col items-center">
@@ -243,16 +254,6 @@ export function Runner({ steps, startIdx = 0, data, onClose, onProgress, onDone 
                   </div>
                 </div>
               </div>
-              {restDef && (
-                <div className="mt-4 w-full max-w-sm px-1">
-                  <div className="text-2xl font-extrabold leading-tight" style={{ color: textColor }}>
-                    {restDef.terme}
-                  </div>
-                  <div className="mt-2 text-lg leading-snug" style={{ color: hexA(textColor, 0.85) }}>
-                    {restDef.def}
-                  </div>
-                </div>
-              )}
               {nextStep && nextStep.kind !== 'rest' && (
                 <div
                   className="flex items-center gap-3 mt-4 px-4 py-3 rounded-2xl"
@@ -344,7 +345,7 @@ export function Runner({ steps, startIdx = 0, data, onClose, onProgress, onDone 
             </div>
           )}
         </div>
-        <button onClick={prev} className="mt-6 text-xs" style={{ color: hexA(textColor, 0.4) }}>
+        <button onClick={prev} className="mt-6 mb-auto flex-shrink-0 text-xs" style={{ color: hexA(textColor, 0.4) }}>
           ← étape précédente
         </button>
       </div>

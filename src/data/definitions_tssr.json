@@ -5,19 +5,19 @@
   {
    "id": 1,
    "theme": "Réseau",
-   "terme": "Modèle OSI",
+   "terme": "Modèle Open Systems Interconnection (OSI)",
    "def": "7 couches : physique, liaison, réseau, transport, session, présentation, application."
   },
   {
    "id": 2,
    "theme": "Réseau",
-   "terme": "Adresse IP",
+   "terme": "Adresse Internet Protocol (IP)",
    "def": "Identifiant d'un équipement sur un réseau IP (couche 3)."
   },
   {
    "id": 3,
    "theme": "Réseau",
-   "terme": "Adresse MAC",
+   "terme": "Adresse Media Access Control (MAC)",
    "def": "Identifiant physique unique d'une carte réseau (couche 2)."
   },
   {
@@ -47,7 +47,7 @@
   {
    "id": 8,
    "theme": "Réseau",
-   "terme": "VLSM",
+   "terme": "Variable Length Subnet Mask (VLSM)",
    "def": "Découper un réseau en sous-réseaux de tailles différentes."
   },
   {
@@ -65,19 +65,19 @@
   {
    "id": 11,
    "theme": "Réseau",
-   "terme": "TCP",
+   "terme": "Transmission Control Protocol (TCP)",
    "def": "Transport fiable : connexion et accusés de réception."
   },
   {
    "id": 12,
    "theme": "Réseau",
-   "terme": "UDP",
+   "terme": "User Datagram Protocol (UDP)",
    "def": "Transport rapide, sans connexion ni garantie de livraison."
   },
   {
    "id": 13,
    "theme": "Réseau",
-   "terme": "ARP",
+   "terme": "Address Resolution Protocol (ARP)",
    "def": "Trouve l'adresse MAC qui correspond à une adresse IP."
   },
   {
@@ -89,7 +89,7 @@
   {
    "id": 15,
    "theme": "Réseau",
-   "terme": "VLAN",
+   "terme": "Virtual Local Area Network (VLAN)",
    "def": "Réseau logique qui isole des postes sur un même switch."
   },
   {
@@ -113,13 +113,13 @@
   {
    "id": 19,
    "theme": "Réseau",
-   "terme": "VLAN natif",
+   "terme": "Virtual Local Area Network (VLAN) natif",
    "def": "VLAN qui passe sans étiquette sur un trunk, le 1 par défaut."
   },
   {
    "id": 20,
    "theme": "Réseau",
-   "terme": "Routage inter-VLAN",
+   "terme": "Routage inter-Virtual Local Area Network (VLAN)",
    "def": "Un routeur fait communiquer les VLAN entre eux."
   },
   {
@@ -143,55 +143,55 @@
   {
    "id": 24,
    "theme": "Réseau",
-   "terme": "DHCP",
+   "terme": "Dynamic Host Configuration Protocol (DHCP)",
    "def": "Donne automatiquement IP, masque, passerelle et DNS aux postes."
   },
   {
    "id": 25,
    "theme": "Réseau",
-   "terme": "DORA",
-   "def": "Échange DHCP : Discover, Offer, Request, Acknowledge."
+   "terme": "Discover, Offer, Request, Acknowledge (DORA)",
+   "def": "Les 4 étapes de l'échange DHCP pour obtenir une adresse."
   },
   {
    "id": 26,
    "theme": "Réseau",
-   "terme": "Relais DHCP",
+   "terme": "Relais Dynamic Host Configuration Protocol (DHCP)",
    "def": "Transmet les demandes DHCP vers un serveur d'un autre réseau (ip helper-address)."
   },
   {
    "id": 27,
    "theme": "Réseau",
-   "terme": "APIPA",
+   "terme": "Automatic Private Internet Protocol Addressing (APIPA)",
    "def": "Adresse 169.254.x.x prise quand aucun serveur DHCP ne répond."
   },
   {
    "id": 28,
    "theme": "Réseau",
-   "terme": "DNS",
+   "terme": "Domain Name System (DNS)",
    "def": "Traduit un nom en adresse IP, port 53."
   },
   {
    "id": 29,
    "theme": "Réseau",
-   "terme": "Enregistrement A",
+   "terme": "Enregistrement Address (A)",
    "def": "Associe un nom à une adresse IPv4."
   },
   {
    "id": 30,
    "theme": "Réseau",
-   "terme": "CNAME",
+   "terme": "Canonical Name (CNAME)",
    "def": "Alias qui pointe vers un autre nom."
   },
   {
    "id": 31,
    "theme": "Réseau",
-   "terme": "MX",
+   "terme": "Mail Exchanger (MX)",
    "def": "Désigne le serveur de messagerie d'un domaine."
   },
   {
    "id": 32,
    "theme": "Réseau",
-   "terme": "NAT",
+   "terme": "Network Address Translation (NAT)",
    "def": "Traduit les adresses privées en adresse publique pour sortir sur Internet."
   },
   {
@@ -209,13 +209,13 @@
   {
    "id": 35,
    "theme": "Réseau",
-   "terme": "DMZ",
+   "terme": "Demilitarized Zone (DMZ)",
    "def": "Zone isolée pour les serveurs accessibles depuis l'extérieur."
   },
   {
    "id": 36,
    "theme": "Réseau",
-   "terme": "VPN",
+   "terme": "Virtual Private Network (VPN)",
    "def": "Tunnel chiffré qui relie un site ou un poste à distance."
   },
   {
@@ -233,31 +233,31 @@
   {
    "id": 39,
    "theme": "Réseau",
-   "terme": "DHCP snooping",
+   "terme": "Dynamic Host Configuration Protocol (DHCP) snooping",
    "def": "Bloque les faux serveurs DHCP sur le switch."
   },
   {
    "id": 40,
    "theme": "Réseau",
-   "terme": "SSH",
+   "terme": "Secure Shell (SSH)",
    "def": "Accès distant chiffré en ligne de commande, port 22."
   },
   {
    "id": 41,
    "theme": "Réseau",
-   "terme": "FTP",
+   "terme": "File Transfer Protocol (FTP)",
    "def": "Transfert de fichiers, port 21, non chiffré."
   },
   {
    "id": 42,
    "theme": "Réseau",
-   "terme": "SIP",
+   "terme": "Session Initiation Protocol (SIP)",
    "def": "Protocole de la téléphonie sur IP, ports 5060 et 5061 (chiffré)."
   },
   {
    "id": 43,
    "theme": "Réseau",
-   "terme": "SNMP",
+   "terme": "Simple Network Management Protocol (SNMP)",
    "def": "Protocole de supervision des équipements réseau, port 161."
   },
   {
@@ -287,13 +287,13 @@
   {
    "id": 48,
    "theme": "Windows / AD",
-   "terme": "OU",
+   "terme": "Organizational Unit (OU)",
    "def": "Conteneur AD pour ranger les objets et leur appliquer des GPO."
   },
   {
    "id": 49,
    "theme": "Windows / AD",
-   "terme": "GPO",
+   "terme": "Group Policy Object (GPO)",
    "def": "Paramètres appliqués aux utilisateurs ou ordinateurs d'une OU."
   },
   {
@@ -329,7 +329,7 @@
   {
    "id": 55,
    "theme": "Windows / AD",
-   "terme": "LDAP",
+   "terme": "Lightweight Directory Access Protocol (LDAP)",
    "def": "Protocole d'accès à l'annuaire, port 389 (636 en LDAPS chiffré)."
   },
   {
@@ -341,13 +341,13 @@
   {
    "id": 57,
    "theme": "Windows / AD",
-   "terme": "SYSVOL",
+   "terme": "System Volume (SYSVOL)",
    "def": "Partage du DC qui contient les GPO et les scripts."
   },
   {
    "id": 58,
    "theme": "Windows / AD",
-   "terme": "NETLOGON",
+   "terme": "Network Logon (NETLOGON)",
    "def": "Partage du DC pour les scripts d'ouverture de session."
   },
   {
@@ -365,13 +365,13 @@
   {
    "id": 61,
    "theme": "Windows / AD",
-   "terme": "Droits NTFS",
+   "terme": "Droits New Technology File System (NTFS)",
    "def": "Contrôlent l'accès aux fichiers, en local et par le réseau."
   },
   {
    "id": 62,
    "theme": "Windows / AD",
-   "terme": "Partage + NTFS",
+   "terme": "Partage + New Technology File System (NTFS)",
    "def": "Le droit le plus restrictif des deux l'emporte."
   },
   {
@@ -383,43 +383,43 @@
   {
    "id": 64,
    "theme": "Windows / AD",
-   "terme": "Étendue DHCP",
+   "terme": "Étendue Dynamic Host Configuration Protocol (DHCP)",
    "def": "Plage d'adresses distribuée sur un réseau."
   },
   {
    "id": 65,
    "theme": "Windows / AD",
-   "terme": "Exclusion DHCP",
+   "terme": "Exclusion Dynamic Host Configuration Protocol (DHCP)",
    "def": "Adresse retirée de l'étendue, jamais distribuée."
   },
   {
    "id": 66,
    "theme": "Windows / AD",
-   "terme": "Réservation DHCP",
+   "terme": "Réservation Dynamic Host Configuration Protocol (DHCP)",
    "def": "Adresse toujours donnée à la même machine, par sa MAC."
   },
   {
    "id": 67,
    "theme": "Windows / AD",
-   "terme": "Autorisation DHCP",
+   "terme": "Autorisation Dynamic Host Configuration Protocol (DHCP)",
    "def": "Un serveur DHCP doit être autorisé dans l'AD pour distribuer."
   },
   {
    "id": 68,
    "theme": "Windows / AD",
-   "terme": "Options DHCP 3, 6, 15",
+   "terme": "Options Dynamic Host Configuration Protocol (DHCP) 3, 6, 15",
    "def": "3 passerelle, 6 serveurs DNS, 15 nom de domaine."
   },
   {
    "id": 69,
    "theme": "Windows / AD",
-   "terme": "Bail DHCP",
+   "terme": "Bail Dynamic Host Configuration Protocol (DHCP)",
    "def": "Durée pendant laquelle un poste garde son adresse."
   },
   {
    "id": 70,
    "theme": "Windows / AD",
-   "terme": "RFC 1178",
+   "terme": "Request for Comments (RFC) 1178",
    "def": "Règles pour bien nommer une machine."
   },
   {
@@ -509,7 +509,7 @@
   {
    "id": 85,
    "theme": "Linux",
-   "terme": "apt",
+   "terme": "Advanced Package Tool (apt)",
    "def": "Installe et met à jour les paquets sur Debian."
   },
   {
@@ -539,8 +539,8 @@
   {
    "id": 90,
    "theme": "Linux",
-   "terme": "LAMP",
-   "def": "Linux, Apache, MariaDB, PHP : le socle d'une appli web."
+   "terme": "Linux, Apache, MariaDB, PHP (LAMP)",
+   "def": "Le socle d'une appli web."
   },
   {
    "id": 91,
@@ -557,43 +557,43 @@
   {
    "id": 93,
    "theme": "Wi-Fi",
-   "terme": "SSID",
+   "terme": "Service Set Identifier (SSID)",
    "def": "Nom d'un réseau Wi-Fi."
   },
   {
    "id": 94,
    "theme": "Wi-Fi",
-   "terme": "BSSID",
+   "terme": "Basic Service Set Identifier (BSSID)",
    "def": "Adresse MAC d'un point d'accès Wi-Fi."
   },
   {
    "id": 95,
    "theme": "Wi-Fi",
-   "terme": "WPA2 / WPA3",
+   "terme": "Wi-Fi Protected Access 2 et 3 (WPA2 / WPA3)",
    "def": "Chiffrements Wi-Fi actuels ; WEP et WPA sont obsolètes."
   },
   {
    "id": 96,
    "theme": "Wi-Fi",
-   "terme": "PSK",
+   "terme": "Pre-Shared Key (PSK)",
    "def": "Une même clé Wi-Fi partagée par tous."
   },
   {
    "id": 97,
    "theme": "Wi-Fi",
-   "terme": "WPA Entreprise",
+   "terme": "Wi-Fi Protected Access (WPA) Entreprise",
    "def": "Un compte par utilisateur, vérifié par un serveur RADIUS."
   },
   {
    "id": 98,
    "theme": "Wi-Fi",
-   "terme": "RADIUS",
+   "terme": "Remote Authentication Dial-In User Service (RADIUS)",
    "def": "Serveur qui authentifie les accès au réseau."
   },
   {
    "id": 99,
    "theme": "Wi-Fi",
-   "terme": "WPS",
+   "terme": "Wi-Fi Protected Setup (WPS)",
    "def": "Appairage simplifié avec une faille connue : à désactiver."
   },
   {
@@ -641,7 +641,7 @@
   {
    "id": 107,
    "theme": "Scripts",
-   "terme": "scp",
+   "terme": "Secure Copy (scp)",
    "def": "Copie de fichiers à travers SSH."
   },
   {
@@ -689,37 +689,37 @@
   {
    "id": 115,
    "theme": "Sauvegarde",
-   "terme": "RPO",
+   "terme": "Recovery Point Objective (RPO)",
    "def": "Perte de données maximale acceptée."
   },
   {
    "id": 116,
    "theme": "Sauvegarde",
-   "terme": "RTO",
+   "terme": "Recovery Time Objective (RTO)",
    "def": "Durée d'interruption maximale acceptée."
   },
   {
    "id": 117,
    "theme": "Sauvegarde",
-   "terme": "PCA",
+   "terme": "Plan de continuité d'activité (PCA)",
    "def": "Plan pour continuer l'activité pendant un sinistre."
   },
   {
    "id": 118,
    "theme": "Sauvegarde",
-   "terme": "PRA",
+   "terme": "Plan de reprise d'activité (PRA)",
    "def": "Plan pour redémarrer l'activité après un sinistre."
   },
   {
    "id": 119,
    "theme": "Mises à jour et supervision",
-   "terme": "WSUS",
+   "terme": "Windows Server Update Services (WSUS)",
    "def": "Serveur Microsoft qui distribue les mises à jour validées."
   },
   {
    "id": 120,
    "theme": "Mises à jour et supervision",
-   "terme": "Cycle WSUS",
+   "terme": "Cycle Windows Server Update Services (WSUS)",
    "def": "Synchroniser, approuver, puis les postes installent."
   },
   {
@@ -743,13 +743,13 @@
   {
    "id": 124,
    "theme": "Déploiement",
-   "terme": "PXE",
+   "terme": "Preboot Execution Environment (PXE)",
    "def": "Démarrage d'un poste par le réseau."
   },
   {
    "id": 125,
    "theme": "Déploiement",
-   "terme": "WDS",
+   "terme": "Windows Deployment Services (WDS)",
    "def": "Service Windows de déploiement d'images par le réseau."
   },
   {
@@ -779,7 +779,7 @@
   {
    "id": 130,
    "theme": "Déploiement",
-   "terme": "BYOD",
+   "terme": "Bring Your Own Device (BYOD)",
    "def": "Salariés qui utilisent leur appareil personnel au travail."
   },
   {
@@ -803,13 +803,13 @@
   {
    "id": 134,
    "theme": "Virtualisation et cloud",
-   "terme": "Conteneur (LXC)",
+   "terme": "Conteneur Linux Containers (LXC)",
    "def": "Isolation légère qui partage le noyau de l'hôte, plus léger qu'une VM."
   },
   {
    "id": 135,
    "theme": "Virtualisation et cloud",
-   "terme": "Mode NAT",
+   "terme": "Mode Network Address Translation (NAT)",
    "def": "La VM sort par l'adresse de l'hôte, invisible du réseau."
   },
   {
@@ -821,25 +821,25 @@
   {
    "id": 137,
    "theme": "Virtualisation et cloud",
-   "terme": "IaaS",
+   "terme": "Infrastructure as a Service (IaaS)",
    "def": "Le fournisseur loue l'infrastructure, tu gères le système."
   },
   {
    "id": 138,
    "theme": "Virtualisation et cloud",
-   "terme": "PaaS",
+   "terme": "Platform as a Service (PaaS)",
    "def": "Le fournisseur gère le système, tu déploies ton application."
   },
   {
    "id": 139,
    "theme": "Virtualisation et cloud",
-   "terme": "SaaS",
+   "terme": "Software as a Service (SaaS)",
    "def": "Logiciel prêt à l'emploi dans le navigateur."
   },
   {
    "id": 140,
    "theme": "Virtualisation et cloud",
-   "terme": "VDI",
+   "terme": "Virtual Desktop Infrastructure (VDI)",
    "def": "Postes de travail virtuels hébergés sur un serveur."
   },
   {
@@ -851,7 +851,7 @@
   {
    "id": 142,
    "theme": "Sécurité",
-   "terme": "MFA",
+   "terme": "Multi-Factor Authentication (MFA)",
    "def": "Connexion avec au moins deux preuves, par exemple mot de passe et code."
   },
   {
@@ -869,14 +869,14 @@
   {
    "id": 145,
    "theme": "Sécurité",
-   "terme": "RGPD",
+   "terme": "Règlement général sur la protection des données (RGPD)",
    "def": "Règlement européen sur la protection des données personnelles."
   },
   {
    "id": 146,
    "theme": "Sécurité",
-   "terme": "ANSSI",
-   "def": "Agence nationale de la sécurité des systèmes d'information."
+   "terme": "Agence nationale de la sécurité des systèmes d'information (ANSSI)",
+   "def": "Autorité française chargée de la cybersécurité."
   },
   {
    "id": 147,
@@ -887,8 +887,8 @@
   {
    "id": 148,
    "theme": "Support",
-   "terme": "ITIL",
-   "def": "Information Technology Infrastructure Library : bonnes pratiques de gestion des services."
+   "terme": "Information Technology Infrastructure Library (ITIL)",
+   "def": "Bonnes pratiques de gestion des services."
   },
   {
    "id": 149,
@@ -911,19 +911,19 @@
   {
    "id": 152,
    "theme": "Support",
-   "terme": "GTI",
-   "def": "Garantie de temps d'intervention."
+   "terme": "Garantie de temps d'intervention (GTI)",
+   "def": "Délai maximal garanti avant le début de l'intervention."
   },
   {
    "id": 153,
    "theme": "Support",
-   "terme": "GTR",
-   "def": "Garantie de temps de rétablissement."
+   "terme": "Garantie de temps de rétablissement (GTR)",
+   "def": "Délai maximal garanti pour remettre le service en marche."
   },
   {
    "id": 154,
    "theme": "Support",
-   "terme": "SLA",
+   "terme": "Service Level Agreement (SLA)",
    "def": "Engagement écrit sur le niveau de service."
   },
   {
@@ -947,7 +947,7 @@
   {
    "id": 158,
    "theme": "Support",
-   "terme": "GLPI",
+   "terme": "Gestionnaire libre de parc informatique (GLPI)",
    "def": "Logiciel libre de gestion de parc et de tickets."
   }
  ]

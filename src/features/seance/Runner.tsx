@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { AppData, RunnerStep } from '@/types';
 import { fmt } from '@/lib/utils';
 import { exerciseImageSrc } from '@/lib/exerciseImages';
+import { nextTssrDef, type TssrDef } from '@/lib/tssrDefs';
 import { useTheme } from '@/shared/theme/ThemeProvider';
 import { Icon, Ring } from '@/shared/ui';
 import { useBeep, useCountdown, useWakeLock } from './hooks';
@@ -43,6 +44,24 @@ export function Runner({ steps, startIdx = 0, data, onClose, onProgress, onDone 
   const nextStep = steps[idx + 1] || null;
   const textColor = data.runnerTextColor || '#FFFFFF';
   const finishMsg = data.runnerFinishMsg || '🏆 Félicitations ! Séance terminée !';
+
+  // Définition TSSR du repos en cours : une nouvelle à chaque repos, tirée
+  // sans répétition (voir lib/tssrDefs). Réglage : Apparence → Lecteur de séance.
+  const tssrOn = data.runnerTssrDefs !== false;
+  const isRest = !!step && step.kind === 'rest';
+  const [restDef, setRestDef] = useState<TssrDef | null>(null);
+  const restDefIdx = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    if (!tssrOn || !isRest || finished) {
+      restDefIdx.current = null;
+      setRestDef(null);
+      return;
+    }
+    // Garde : un seul tirage par repos (StrictMode rejoue les effets en dev).
+    if (restDefIdx.current === idx) return;
+    restDefIdx.current = idx;
+    setRestDef(nextTssrDef());
+  }, [idx, isRest, tssrOn, finished]);
 
   useWakeLock(true);
   useEffect(() => {
@@ -224,6 +243,16 @@ export function Runner({ steps, startIdx = 0, data, onClose, onProgress, onDone 
                   </div>
                 </div>
               </div>
+              {restDef && (
+                <div className="mt-4 w-full max-w-sm px-1">
+                  <div className="text-2xl font-extrabold leading-tight" style={{ color: textColor }}>
+                    {restDef.terme}
+                  </div>
+                  <div className="mt-2 text-lg leading-snug" style={{ color: hexA(textColor, 0.85) }}>
+                    {restDef.def}
+                  </div>
+                </div>
+              )}
               {nextStep && nextStep.kind !== 'rest' && (
                 <div
                   className="flex items-center gap-3 mt-4 px-4 py-3 rounded-2xl"

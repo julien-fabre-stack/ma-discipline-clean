@@ -31,6 +31,7 @@ export function ThemeSettings({ data, update }: ThemeSettingsProps) {
   const navAlpha = data.navAlpha == null ? 0.92 : data.navAlpha;
   const runnerText = data.runnerTextColor || '#FFFFFF';
   const finishMsg = data.runnerFinishMsg || '';
+  const tssrOn = data.runnerTssrDefs !== false;
 
   const custom = data.customColors || DEFAULT_CUSTOM_COLORS;
   const fontFamily: FontFamilyId = data.fontFamily || 'system';
@@ -386,6 +387,27 @@ export function ThemeSettings({ data, update }: ThemeSettingsProps) {
               />
             </label>
           </div>
+        </div>
+        <div className="flex items-center justify-between mb-3">
+          <span className="pr-3">
+            <span className="text-sm block">Définitions TSSR pendant les repos</span>
+            <span className="text-xs block" style={{ color: C.dim }}>
+              Une définition au hasard à chaque récupération.
+            </span>
+          </span>
+          <button
+            role="switch"
+            aria-checked={tssrOn}
+            aria-label="Définitions TSSR pendant les repos"
+            onClick={() => update({ runnerTssrDefs: !tssrOn })}
+            className="relative flex-shrink-0 rounded-full"
+            style={{ width: 48, height: 28, background: tssrOn ? C.ember : C.surf2, border: `1px solid ${C.line}`, transition: 'background 200ms ease' }}
+          >
+            <span
+              className="absolute rounded-full"
+              style={{ top: 2, left: tssrOn ? 22 : 2, width: 22, height: 22, background: '#FFFFFF', transition: 'left 200ms ease' }}
+            />
+          </button>
         </div>
         <div>
           <span className="text-sm">Message de fin de séance</span>

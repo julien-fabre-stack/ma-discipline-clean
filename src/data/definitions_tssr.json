@@ -1,0 +1,954 @@
+{
+ "version": "2026-12-28",
+ "total": 158,
+ "definitions": [
+  {
+   "id": 1,
+   "theme": "Réseau",
+   "terme": "Modèle OSI",
+   "def": "7 couches : physique, liaison, réseau, transport, session, présentation, application."
+  },
+  {
+   "id": 2,
+   "theme": "Réseau",
+   "terme": "Adresse IP",
+   "def": "Identifiant d'un équipement sur un réseau IP (couche 3)."
+  },
+  {
+   "id": 3,
+   "theme": "Réseau",
+   "terme": "Adresse MAC",
+   "def": "Identifiant physique unique d'une carte réseau (couche 2)."
+  },
+  {
+   "id": 4,
+   "theme": "Réseau",
+   "terme": "Masque de sous-réseau",
+   "def": "Sépare la partie réseau de la partie hôte d'une adresse IP."
+  },
+  {
+   "id": 5,
+   "theme": "Réseau",
+   "terme": "Adresse réseau",
+   "def": "Première adresse d'un réseau, désigne le réseau lui-même."
+  },
+  {
+   "id": 6,
+   "theme": "Réseau",
+   "terme": "Adresse de diffusion",
+   "def": "Dernière adresse d'un réseau, envoie à tous les hôtes."
+  },
+  {
+   "id": 7,
+   "theme": "Réseau",
+   "terme": "Passerelle",
+   "def": "Routeur qui fait sortir les paquets du réseau local."
+  },
+  {
+   "id": 8,
+   "theme": "Réseau",
+   "terme": "VLSM",
+   "def": "Découper un réseau en sous-réseaux de tailles différentes."
+  },
+  {
+   "id": 9,
+   "theme": "Réseau",
+   "terme": "Switch",
+   "def": "Relie les postes d'un réseau local avec les adresses MAC (couche 2)."
+  },
+  {
+   "id": 10,
+   "theme": "Réseau",
+   "terme": "Routeur",
+   "def": "Relie des réseaux différents avec les adresses IP (couche 3)."
+  },
+  {
+   "id": 11,
+   "theme": "Réseau",
+   "terme": "TCP",
+   "def": "Transport fiable : connexion et accusés de réception."
+  },
+  {
+   "id": 12,
+   "theme": "Réseau",
+   "terme": "UDP",
+   "def": "Transport rapide, sans connexion ni garantie de livraison."
+  },
+  {
+   "id": 13,
+   "theme": "Réseau",
+   "terme": "ARP",
+   "def": "Trouve l'adresse MAC qui correspond à une adresse IP."
+  },
+  {
+   "id": 14,
+   "theme": "Réseau",
+   "terme": "Ping",
+   "def": "Teste si une machine répond, avec le protocole ICMP."
+  },
+  {
+   "id": 15,
+   "theme": "Réseau",
+   "terme": "VLAN",
+   "def": "Réseau logique qui isole des postes sur un même switch."
+  },
+  {
+   "id": 16,
+   "theme": "Réseau",
+   "terme": "802.1Q",
+   "def": "Norme qui étiquette les trames avec le numéro de VLAN."
+  },
+  {
+   "id": 17,
+   "theme": "Réseau",
+   "terme": "Trunk",
+   "def": "Lien qui transporte plusieurs VLAN entre deux équipements."
+  },
+  {
+   "id": 18,
+   "theme": "Réseau",
+   "terme": "Port access",
+   "def": "Port de switch rattaché à un seul VLAN, pour un poste."
+  },
+  {
+   "id": 19,
+   "theme": "Réseau",
+   "terme": "VLAN natif",
+   "def": "VLAN qui passe sans étiquette sur un trunk, le 1 par défaut."
+  },
+  {
+   "id": 20,
+   "theme": "Réseau",
+   "terme": "Routage inter-VLAN",
+   "def": "Un routeur fait communiquer les VLAN entre eux."
+  },
+  {
+   "id": 21,
+   "theme": "Réseau",
+   "terme": "Sous-interface",
+   "def": "Interface logique d'un routeur, une par VLAN sur le trunk."
+  },
+  {
+   "id": 22,
+   "theme": "Réseau",
+   "terme": "running-config",
+   "def": "Configuration active en mémoire, perdue au redémarrage si non sauvegardée."
+  },
+  {
+   "id": 23,
+   "theme": "Réseau",
+   "terme": "startup-config",
+   "def": "Configuration chargée au démarrage de l'équipement."
+  },
+  {
+   "id": 24,
+   "theme": "Réseau",
+   "terme": "DHCP",
+   "def": "Donne automatiquement IP, masque, passerelle et DNS aux postes."
+  },
+  {
+   "id": 25,
+   "theme": "Réseau",
+   "terme": "DORA",
+   "def": "Échange DHCP : Discover, Offer, Request, Acknowledge."
+  },
+  {
+   "id": 26,
+   "theme": "Réseau",
+   "terme": "Relais DHCP",
+   "def": "Transmet les demandes DHCP vers un serveur d'un autre réseau (ip helper-address)."
+  },
+  {
+   "id": 27,
+   "theme": "Réseau",
+   "terme": "APIPA",
+   "def": "Adresse 169.254.x.x prise quand aucun serveur DHCP ne répond."
+  },
+  {
+   "id": 28,
+   "theme": "Réseau",
+   "terme": "DNS",
+   "def": "Traduit un nom en adresse IP, port 53."
+  },
+  {
+   "id": 29,
+   "theme": "Réseau",
+   "terme": "Enregistrement A",
+   "def": "Associe un nom à une adresse IPv4."
+  },
+  {
+   "id": 30,
+   "theme": "Réseau",
+   "terme": "CNAME",
+   "def": "Alias qui pointe vers un autre nom."
+  },
+  {
+   "id": 31,
+   "theme": "Réseau",
+   "terme": "MX",
+   "def": "Désigne le serveur de messagerie d'un domaine."
+  },
+  {
+   "id": 32,
+   "theme": "Réseau",
+   "terme": "NAT",
+   "def": "Traduit les adresses privées en adresse publique pour sortir sur Internet."
+  },
+  {
+   "id": 33,
+   "theme": "Réseau",
+   "terme": "Redirection de port",
+   "def": "Renvoie un port public vers une machine interne."
+  },
+  {
+   "id": 34,
+   "theme": "Réseau",
+   "terme": "Pare-feu",
+   "def": "Filtre le trafic selon des règles : autoriser ou bloquer."
+  },
+  {
+   "id": 35,
+   "theme": "Réseau",
+   "terme": "DMZ",
+   "def": "Zone isolée pour les serveurs accessibles depuis l'extérieur."
+  },
+  {
+   "id": 36,
+   "theme": "Réseau",
+   "terme": "VPN",
+   "def": "Tunnel chiffré qui relie un site ou un poste à distance."
+  },
+  {
+   "id": 37,
+   "theme": "Réseau",
+   "terme": "Port-security",
+   "def": "Limite les adresses MAC autorisées sur un port de switch."
+  },
+  {
+   "id": 38,
+   "theme": "Réseau",
+   "terme": "802.1X",
+   "def": "Authentifie un équipement avant de lui ouvrir le port réseau."
+  },
+  {
+   "id": 39,
+   "theme": "Réseau",
+   "terme": "DHCP snooping",
+   "def": "Bloque les faux serveurs DHCP sur le switch."
+  },
+  {
+   "id": 40,
+   "theme": "Réseau",
+   "terme": "SSH",
+   "def": "Accès distant chiffré en ligne de commande, port 22."
+  },
+  {
+   "id": 41,
+   "theme": "Réseau",
+   "terme": "FTP",
+   "def": "Transfert de fichiers, port 21, non chiffré."
+  },
+  {
+   "id": 42,
+   "theme": "Réseau",
+   "terme": "SIP",
+   "def": "Protocole de la téléphonie sur IP, ports 5060 et 5061 (chiffré)."
+  },
+  {
+   "id": 43,
+   "theme": "Réseau",
+   "terme": "SNMP",
+   "def": "Protocole de supervision des équipements réseau, port 161."
+  },
+  {
+   "id": 44,
+   "theme": "Windows / AD",
+   "terme": "Active Directory",
+   "def": "Annuaire Microsoft qui centralise comptes, ordinateurs et droits."
+  },
+  {
+   "id": 45,
+   "theme": "Windows / AD",
+   "terme": "Contrôleur de domaine",
+   "def": "Serveur qui héberge l'AD et authentifie les utilisateurs."
+  },
+  {
+   "id": 46,
+   "theme": "Windows / AD",
+   "terme": "Domaine",
+   "def": "Ensemble de comptes et de machines gérés par le même annuaire."
+  },
+  {
+   "id": 47,
+   "theme": "Windows / AD",
+   "terme": "Forêt",
+   "def": "Ensemble d'un ou plusieurs domaines AD qui se font confiance."
+  },
+  {
+   "id": 48,
+   "theme": "Windows / AD",
+   "terme": "OU",
+   "def": "Conteneur AD pour ranger les objets et leur appliquer des GPO."
+  },
+  {
+   "id": 49,
+   "theme": "Windows / AD",
+   "terme": "GPO",
+   "def": "Paramètres appliqués aux utilisateurs ou ordinateurs d'une OU."
+  },
+  {
+   "id": 50,
+   "theme": "Windows / AD",
+   "terme": "gpresult",
+   "def": "Affiche les GPO réellement appliquées à un poste ou un utilisateur."
+  },
+  {
+   "id": 51,
+   "theme": "Windows / AD",
+   "terme": "gpupdate /force",
+   "def": "Force la relecture immédiate des GPO."
+  },
+  {
+   "id": 52,
+   "theme": "Windows / AD",
+   "terme": "Groupe de sécurité",
+   "def": "Groupe qui sert à donner des droits."
+  },
+  {
+   "id": 53,
+   "theme": "Windows / AD",
+   "terme": "Groupe de distribution",
+   "def": "Groupe qui sert seulement à envoyer des mails."
+  },
+  {
+   "id": 54,
+   "theme": "Windows / AD",
+   "terme": "Étendue d'un groupe",
+   "def": "Domaine local, globale ou universelle : où le groupe s'utilise."
+  },
+  {
+   "id": 55,
+   "theme": "Windows / AD",
+   "terme": "LDAP",
+   "def": "Protocole d'accès à l'annuaire, port 389 (636 en LDAPS chiffré)."
+  },
+  {
+   "id": 56,
+   "theme": "Windows / AD",
+   "terme": "Kerberos",
+   "def": "Protocole d'authentification de l'AD, port 88."
+  },
+  {
+   "id": 57,
+   "theme": "Windows / AD",
+   "terme": "SYSVOL",
+   "def": "Partage du DC qui contient les GPO et les scripts."
+  },
+  {
+   "id": 58,
+   "theme": "Windows / AD",
+   "terme": "NETLOGON",
+   "def": "Partage du DC pour les scripts d'ouverture de session."
+  },
+  {
+   "id": 59,
+   "theme": "Windows / AD",
+   "terme": "Jeton d'accès",
+   "def": "Liste des groupes d'un utilisateur, créée à l'ouverture de session."
+  },
+  {
+   "id": 60,
+   "theme": "Windows / AD",
+   "terme": "Droits de partage",
+   "def": "Contrôlent l'accès à un dossier par le réseau."
+  },
+  {
+   "id": 61,
+   "theme": "Windows / AD",
+   "terme": "Droits NTFS",
+   "def": "Contrôlent l'accès aux fichiers, en local et par le réseau."
+  },
+  {
+   "id": 62,
+   "theme": "Windows / AD",
+   "terme": "Partage + NTFS",
+   "def": "Le droit le plus restrictif des deux l'emporte."
+  },
+  {
+   "id": 63,
+   "theme": "Windows / AD",
+   "terme": "Héritage",
+   "def": "Un dossier transmet ses droits à ce qu'il contient."
+  },
+  {
+   "id": 64,
+   "theme": "Windows / AD",
+   "terme": "Étendue DHCP",
+   "def": "Plage d'adresses distribuée sur un réseau."
+  },
+  {
+   "id": 65,
+   "theme": "Windows / AD",
+   "terme": "Exclusion DHCP",
+   "def": "Adresse retirée de l'étendue, jamais distribuée."
+  },
+  {
+   "id": 66,
+   "theme": "Windows / AD",
+   "terme": "Réservation DHCP",
+   "def": "Adresse toujours donnée à la même machine, par sa MAC."
+  },
+  {
+   "id": 67,
+   "theme": "Windows / AD",
+   "terme": "Autorisation DHCP",
+   "def": "Un serveur DHCP doit être autorisé dans l'AD pour distribuer."
+  },
+  {
+   "id": 68,
+   "theme": "Windows / AD",
+   "terme": "Options DHCP 3, 6, 15",
+   "def": "3 passerelle, 6 serveurs DNS, 15 nom de domaine."
+  },
+  {
+   "id": 69,
+   "theme": "Windows / AD",
+   "terme": "Bail DHCP",
+   "def": "Durée pendant laquelle un poste garde son adresse."
+  },
+  {
+   "id": 70,
+   "theme": "Windows / AD",
+   "terme": "RFC 1178",
+   "def": "Règles pour bien nommer une machine."
+  },
+  {
+   "id": 71,
+   "theme": "Windows / AD",
+   "terme": "Jonction au domaine",
+   "def": "Intègre un poste à l'AD pour utiliser les comptes du domaine."
+  },
+  {
+   "id": 72,
+   "theme": "Windows / AD",
+   "terme": "Compte de service",
+   "def": "Compte dédié utilisé par une application, pas par une personne."
+  },
+  {
+   "id": 73,
+   "theme": "Linux",
+   "terme": "root",
+   "def": "Super-administrateur Linux."
+  },
+  {
+   "id": 74,
+   "theme": "Linux",
+   "terme": "sudo",
+   "def": "Exécute une commande avec les droits root."
+  },
+  {
+   "id": 75,
+   "theme": "Linux",
+   "terme": "chmod",
+   "def": "Modifie les droits : 4 lecture, 2 écriture, 1 exécution."
+  },
+  {
+   "id": 76,
+   "theme": "Linux",
+   "terme": "chmod 750",
+   "def": "Propriétaire tout, groupe lecture et exécution, autres rien."
+  },
+  {
+   "id": 77,
+   "theme": "Linux",
+   "terme": "chown",
+   "def": "Change le propriétaire et le groupe d'un fichier."
+  },
+  {
+   "id": 78,
+   "theme": "Linux",
+   "terme": "setfacl",
+   "def": "Ajoute des droits précis pour un utilisateur ou un groupe (ACL)."
+  },
+  {
+   "id": 79,
+   "theme": "Linux",
+   "terme": "adduser",
+   "def": "Crée un utilisateur avec son dossier personnel."
+  },
+  {
+   "id": 80,
+   "theme": "Linux",
+   "terme": "systemctl",
+   "def": "Démarre, arrête, active ou désactive les services."
+  },
+  {
+   "id": 81,
+   "theme": "Linux",
+   "terme": "enabled / active",
+   "def": "enabled : démarre au boot. active : tourne maintenant."
+  },
+  {
+   "id": 82,
+   "theme": "Linux",
+   "terme": "journalctl",
+   "def": "Lit les journaux du système et des services."
+  },
+  {
+   "id": 83,
+   "theme": "Linux",
+   "terme": "/etc",
+   "def": "Dossier des fichiers de configuration."
+  },
+  {
+   "id": 84,
+   "theme": "Linux",
+   "terme": "/var/log",
+   "def": "Dossier des journaux."
+  },
+  {
+   "id": 85,
+   "theme": "Linux",
+   "terme": "apt",
+   "def": "Installe et met à jour les paquets sur Debian."
+  },
+  {
+   "id": 86,
+   "theme": "Linux",
+   "terme": "ip a",
+   "def": "Affiche les interfaces réseau et leurs adresses IP."
+  },
+  {
+   "id": 87,
+   "theme": "Linux",
+   "terme": "ss -tlnp",
+   "def": "Liste les ports en écoute et les programmes associés."
+  },
+  {
+   "id": 88,
+   "theme": "Linux",
+   "terme": "cron",
+   "def": "Planifie des tâches à heures fixes."
+  },
+  {
+   "id": 89,
+   "theme": "Linux",
+   "terme": "crontab",
+   "def": "Minute, heure, jour, mois, jour de la semaine, commande."
+  },
+  {
+   "id": 90,
+   "theme": "Linux",
+   "terme": "LAMP",
+   "def": "Linux, Apache, MariaDB, PHP : le socle d'une appli web."
+  },
+  {
+   "id": 91,
+   "theme": "Linux",
+   "terme": "Apache",
+   "def": "Serveur web, port 80 (443 en HTTPS)."
+  },
+  {
+   "id": 92,
+   "theme": "Linux",
+   "terme": "Équivalences Linux",
+   "def": "Samba = partage, Bind9 = DNS, ISC DHCP = DHCP."
+  },
+  {
+   "id": 93,
+   "theme": "Wi-Fi",
+   "terme": "SSID",
+   "def": "Nom d'un réseau Wi-Fi."
+  },
+  {
+   "id": 94,
+   "theme": "Wi-Fi",
+   "terme": "BSSID",
+   "def": "Adresse MAC d'un point d'accès Wi-Fi."
+  },
+  {
+   "id": 95,
+   "theme": "Wi-Fi",
+   "terme": "WPA2 / WPA3",
+   "def": "Chiffrements Wi-Fi actuels ; WEP et WPA sont obsolètes."
+  },
+  {
+   "id": 96,
+   "theme": "Wi-Fi",
+   "terme": "PSK",
+   "def": "Une même clé Wi-Fi partagée par tous."
+  },
+  {
+   "id": 97,
+   "theme": "Wi-Fi",
+   "terme": "WPA Entreprise",
+   "def": "Un compte par utilisateur, vérifié par un serveur RADIUS."
+  },
+  {
+   "id": 98,
+   "theme": "Wi-Fi",
+   "terme": "RADIUS",
+   "def": "Serveur qui authentifie les accès au réseau."
+  },
+  {
+   "id": 99,
+   "theme": "Wi-Fi",
+   "terme": "WPS",
+   "def": "Appairage simplifié avec une faille connue : à désactiver."
+  },
+  {
+   "id": 100,
+   "theme": "Wi-Fi",
+   "terme": "Canaux 1, 6, 11",
+   "def": "Canaux 2,4 GHz qui ne se chevauchent pas."
+  },
+  {
+   "id": 101,
+   "theme": "Wi-Fi",
+   "terme": "Roaming",
+   "def": "Passer d'une borne à l'autre sans coupure."
+  },
+  {
+   "id": 102,
+   "theme": "Wi-Fi",
+   "terme": "Portail captif",
+   "def": "Page d'accès obligatoire avant Internet, pour les invités."
+  },
+  {
+   "id": 103,
+   "theme": "Scripts",
+   "terme": "Shebang",
+   "def": "Première ligne #! qui indique l'interpréteur du script."
+  },
+  {
+   "id": 104,
+   "theme": "Scripts",
+   "terme": "chmod +x",
+   "def": "Rend un script exécutable."
+  },
+  {
+   "id": 105,
+   "theme": "Scripts",
+   "terme": "ExecutionPolicy",
+   "def": "Règle PowerShell qui autorise ou bloque les scripts."
+  },
+  {
+   "id": 106,
+   "theme": "Scripts",
+   "terme": "Planificateur de tâches",
+   "def": "L'équivalent Windows de cron."
+  },
+  {
+   "id": 107,
+   "theme": "Scripts",
+   "terme": "scp",
+   "def": "Copie de fichiers à travers SSH."
+  },
+  {
+   "id": 108,
+   "theme": "Sauvegarde",
+   "terme": "Sauvegarde complète",
+   "def": "Copie toutes les données."
+  },
+  {
+   "id": 109,
+   "theme": "Sauvegarde",
+   "terme": "Sauvegarde différentielle",
+   "def": "Copie ce qui a changé depuis la dernière complète."
+  },
+  {
+   "id": 110,
+   "theme": "Sauvegarde",
+   "terme": "Sauvegarde incrémentale",
+   "def": "Copie ce qui a changé depuis la dernière sauvegarde, quelle qu'elle soit."
+  },
+  {
+   "id": 111,
+   "theme": "Sauvegarde",
+   "terme": "Règle 3-2-1",
+   "def": "3 copies, sur 2 supports différents, dont 1 hors site."
+  },
+  {
+   "id": 112,
+   "theme": "Sauvegarde",
+   "terme": "Rétention",
+   "def": "Durée pendant laquelle on garde les sauvegardes."
+  },
+  {
+   "id": 113,
+   "theme": "Sauvegarde",
+   "terme": "Archivage",
+   "def": "Conservation longue durée de données qui ne changent plus."
+  },
+  {
+   "id": 114,
+   "theme": "Sauvegarde",
+   "terme": "Test de restauration",
+   "def": "Seule preuve qu'une sauvegarde est vraiment utilisable."
+  },
+  {
+   "id": 115,
+   "theme": "Sauvegarde",
+   "terme": "RPO",
+   "def": "Perte de données maximale acceptée."
+  },
+  {
+   "id": 116,
+   "theme": "Sauvegarde",
+   "terme": "RTO",
+   "def": "Durée d'interruption maximale acceptée."
+  },
+  {
+   "id": 117,
+   "theme": "Sauvegarde",
+   "terme": "PCA",
+   "def": "Plan pour continuer l'activité pendant un sinistre."
+  },
+  {
+   "id": 118,
+   "theme": "Sauvegarde",
+   "terme": "PRA",
+   "def": "Plan pour redémarrer l'activité après un sinistre."
+  },
+  {
+   "id": 119,
+   "theme": "Mises à jour et supervision",
+   "terme": "WSUS",
+   "def": "Serveur Microsoft qui distribue les mises à jour validées."
+  },
+  {
+   "id": 120,
+   "theme": "Mises à jour et supervision",
+   "terme": "Cycle WSUS",
+   "def": "Synchroniser, approuver, puis les postes installent."
+  },
+  {
+   "id": 121,
+   "theme": "Mises à jour et supervision",
+   "terme": "Retour arrière",
+   "def": "Plan pour annuler une mise à jour qui pose problème."
+  },
+  {
+   "id": 122,
+   "theme": "Mises à jour et supervision",
+   "terme": "Fenêtre de maintenance",
+   "def": "Créneau prévu et annoncé pour intervenir."
+  },
+  {
+   "id": 123,
+   "theme": "Mises à jour et supervision",
+   "terme": "Supervision",
+   "def": "Surveille l'état des équipements et alerte en cas de problème."
+  },
+  {
+   "id": 124,
+   "theme": "Déploiement",
+   "terme": "PXE",
+   "def": "Démarrage d'un poste par le réseau."
+  },
+  {
+   "id": 125,
+   "theme": "Déploiement",
+   "terme": "WDS",
+   "def": "Service Windows de déploiement d'images par le réseau."
+  },
+  {
+   "id": 126,
+   "theme": "Déploiement",
+   "terme": "Image de démarrage",
+   "def": "Lance l'environnement d'installation (WinPE)."
+  },
+  {
+   "id": 127,
+   "theme": "Déploiement",
+   "terme": "Image d'installation",
+   "def": "Système à déployer sur les postes."
+  },
+  {
+   "id": 128,
+   "theme": "Déploiement",
+   "terme": "Multicast",
+   "def": "Un seul flux pour plusieurs postes ; unicast : un flux par poste."
+  },
+  {
+   "id": 129,
+   "theme": "Déploiement",
+   "terme": "Fichier de réponse",
+   "def": "Automatise les questions de l'installation."
+  },
+  {
+   "id": 130,
+   "theme": "Déploiement",
+   "terme": "BYOD",
+   "def": "Salariés qui utilisent leur appareil personnel au travail."
+  },
+  {
+   "id": 131,
+   "theme": "Virtualisation et cloud",
+   "terme": "Hyperviseur type 1",
+   "def": "Bare metal : installé directement sur le serveur (ESXi, Proxmox, Hyper-V)."
+  },
+  {
+   "id": 132,
+   "theme": "Virtualisation et cloud",
+   "terme": "Hyperviseur type 2",
+   "def": "Hosted : installé sur un système (VirtualBox, VMware Workstation)."
+  },
+  {
+   "id": 133,
+   "theme": "Virtualisation et cloud",
+   "terme": "Snapshot",
+   "def": "Photo d'une VM pour revenir en arrière, pas une sauvegarde."
+  },
+  {
+   "id": 134,
+   "theme": "Virtualisation et cloud",
+   "terme": "Conteneur (LXC)",
+   "def": "Isolation légère qui partage le noyau de l'hôte, plus léger qu'une VM."
+  },
+  {
+   "id": 135,
+   "theme": "Virtualisation et cloud",
+   "terme": "Mode NAT",
+   "def": "La VM sort par l'adresse de l'hôte, invisible du réseau."
+  },
+  {
+   "id": 136,
+   "theme": "Virtualisation et cloud",
+   "terme": "Mode pont",
+   "def": "La VM est sur le réseau physique comme un vrai poste."
+  },
+  {
+   "id": 137,
+   "theme": "Virtualisation et cloud",
+   "terme": "IaaS",
+   "def": "Le fournisseur loue l'infrastructure, tu gères le système."
+  },
+  {
+   "id": 138,
+   "theme": "Virtualisation et cloud",
+   "terme": "PaaS",
+   "def": "Le fournisseur gère le système, tu déploies ton application."
+  },
+  {
+   "id": 139,
+   "theme": "Virtualisation et cloud",
+   "terme": "SaaS",
+   "def": "Logiciel prêt à l'emploi dans le navigateur."
+  },
+  {
+   "id": 140,
+   "theme": "Virtualisation et cloud",
+   "terme": "VDI",
+   "def": "Postes de travail virtuels hébergés sur un serveur."
+  },
+  {
+   "id": 141,
+   "theme": "Sécurité",
+   "terme": "Hameçonnage",
+   "def": "Faux message pour voler des identifiants ou infecter un poste."
+  },
+  {
+   "id": 142,
+   "theme": "Sécurité",
+   "terme": "MFA",
+   "def": "Connexion avec au moins deux preuves, par exemple mot de passe et code."
+  },
+  {
+   "id": 143,
+   "theme": "Sécurité",
+   "terme": "Moindre privilège",
+   "def": "Chacun n'a que les droits dont il a besoin."
+  },
+  {
+   "id": 144,
+   "theme": "Sécurité",
+   "terme": "Compte admin séparé",
+   "def": "Compte d'administration distinct du compte de travail."
+  },
+  {
+   "id": 145,
+   "theme": "Sécurité",
+   "terme": "RGPD",
+   "def": "Règlement européen sur la protection des données personnelles."
+  },
+  {
+   "id": 146,
+   "theme": "Sécurité",
+   "terme": "ANSSI",
+   "def": "Agence nationale de la sécurité des systèmes d'information."
+  },
+  {
+   "id": 147,
+   "theme": "Sécurité",
+   "terme": "Entra ID",
+   "def": "Annuaire cloud de Microsoft, ex-Azure AD."
+  },
+  {
+   "id": 148,
+   "theme": "Support",
+   "terme": "ITIL",
+   "def": "Information Technology Infrastructure Library : bonnes pratiques de gestion des services."
+  },
+  {
+   "id": 149,
+   "theme": "Support",
+   "terme": "Incident",
+   "def": "Interruption ou dégradation d'un service."
+  },
+  {
+   "id": 150,
+   "theme": "Support",
+   "terme": "Demande",
+   "def": "Besoin standard (accès, matériel), pas une panne."
+  },
+  {
+   "id": 151,
+   "theme": "Support",
+   "terme": "Problème",
+   "def": "Cause, inconnue au départ, d'un ou plusieurs incidents."
+  },
+  {
+   "id": 152,
+   "theme": "Support",
+   "terme": "GTI",
+   "def": "Garantie de temps d'intervention."
+  },
+  {
+   "id": 153,
+   "theme": "Support",
+   "terme": "GTR",
+   "def": "Garantie de temps de rétablissement."
+  },
+  {
+   "id": 154,
+   "theme": "Support",
+   "terme": "SLA",
+   "def": "Engagement écrit sur le niveau de service."
+  },
+  {
+   "id": 155,
+   "theme": "Support",
+   "terme": "Cycle d'un ticket",
+   "def": "Ouvert, qualifié, en cours, résolu, clos."
+  },
+  {
+   "id": 156,
+   "theme": "Support",
+   "terme": "Escalade",
+   "def": "Transmettre au niveau supérieur ce qu'on ne peut pas résoudre."
+  },
+  {
+   "id": 157,
+   "theme": "Support",
+   "terme": "Prise en main à distance",
+   "def": "Jamais demander le mot de passe de session de l'utilisateur."
+  },
+  {
+   "id": 158,
+   "theme": "Support",
+   "terme": "GLPI",
+   "def": "Logiciel libre de gestion de parc et de tickets."
+  }
+ ]
+}

@@ -284,6 +284,8 @@ export interface AppData {
   navAlpha?: number;
   runnerTextColor?: string;
   runnerFinishMsg?: string;
+  /** Définition TSSR affichée pendant les repos du lecteur (absent = activé). */
+  runnerTssrDefs?: boolean;
 
   /** Couleurs du thème personnalisé (utilisées quand theme === 'custom'). */
   customColors?: CustomColors;

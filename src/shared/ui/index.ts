@@ -12,3 +12,4 @@ export type { RingProps } from './Ring';
 export { ConfirmProvider, useConfirm } from './ConfirmHost';
 export type { ConfirmOptions } from './ConfirmHost';
 export { AmountInput } from './AmountInput';
+export { TapButton } from './TapButton';

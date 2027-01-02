@@ -7,7 +7,7 @@ import { sportStatus } from '@/lib/workouts';
 import type { MeasureKey } from '@/lib/measures';
 import { parseKey, uid } from '@/lib/utils';
 import { useTheme } from '@/shared/theme/ThemeProvider';
-import { Collapsible, Icon, useConfirm } from '@/shared/ui';
+import { Collapsible, Icon, TapButton, useConfirm } from '@/shared/ui';
 import { MeasuresForm } from './MeasuresForm';
 
 export interface DayPanelProps {
@@ -315,11 +315,11 @@ export function DayPanel({ data, update, dayKey, today }: DayPanelProps) {
       <Collapsible title="Habitudes" badge={`${doneCount}/${habits.length}`} open={open.habits} onToggle={() => toggle('habits')}>
         <div className="rounded-xl overflow-hidden mb-1" style={{ border: `1px solid ${C.line}` }}>
           {habits.map((it, i) => (
-            <button
+            <TapButton
               key={it.id}
-              onClick={() => setHabit(it.id)}
+              onTap={() => setHabit(it.id)}
               className="w-full flex items-center gap-2 px-2.5 py-2 text-left"
-              style={{ background: i % 2 ? C.night : C.surf2, touchAction: 'manipulation' }}
+              style={{ background: i % 2 ? C.night : C.surf2 }}
             >
               <div
                 className="rounded-full flex items-center justify-center flex-shrink-0"
@@ -335,7 +335,7 @@ export function DayPanel({ data, update, dayKey, today }: DayPanelProps) {
               <span className="text-xs" style={{ color: habitChecked(it.id) ? C.text : C.dim }}>
                 {it.label}
               </span>
-            </button>
+            </TapButton>
           ))}
         </div>
       </Collapsible>
@@ -465,13 +465,13 @@ export function DayPanel({ data, update, dayKey, today }: DayPanelProps) {
               className="flex items-center gap-3 px-3 py-2.5"
               style={{ borderTop: i > 0 ? `1px solid ${C.line}` : 'none' }}
             >
-              <button
-                onClick={() => toggleTodo(t.id)}
+              <TapButton
+                onTap={() => toggleTodo(t.id)}
                 className="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0"
-                style={{ background: t.done ? dawn : 'transparent', border: t.done ? 'none' : `2px solid ${C.surf2}`, touchAction: 'manipulation' }}
+                style={{ background: t.done ? dawn : 'transparent', border: t.done ? 'none' : `2px solid ${C.surf2}` }}
               >
                 {t.done && <Icon name="check" size={14} color="#1A1206" strokeWidth={3} />}
-              </button>
+              </TapButton>
               <span className="flex-1 text-sm" style={{ color: t.done ? C.dim : C.text, textDecoration: t.done ? 'line-through' : 'none' }}>
                 {t.text}
               </span>

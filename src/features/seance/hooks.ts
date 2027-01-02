@@ -1,29 +1,36 @@
 import { useEffect, useRef, useState } from 'react';
 
-/** Bips sonores via Web Audio API (décompte de fin de timer). */
-export function useBeep() {
-  const ref = useRef<AudioContext | null>(null);
+// Un seul contexte audio pour toute l'app : iOS en limite le nombre, et n'en
+// débloque un que pendant un vrai toucher de l'utilisateur.
+let audio: AudioContext | null = null;
 
-  const ensure = () => {
-    if (!ref.current) {
-      try {
-        const Ctor =
-          window.AudioContext ||
-          (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-        ref.current = new Ctor();
-      } catch {
-        /* audio indisponible */
-      }
+/** Débloque le son. À appeler DANS un gestionnaire de toucher ou de clic. */
+export function unlockAudio() {
+  try {
+    if (!audio) {
+      const Ctor =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      audio = new Ctor();
     }
-    if (ref.current && ref.current.state === 'suspended') {
-      void ref.current.resume();
-    }
-  };
+    // 'suspended', ou 'interrupted' sur iOS après un appel ou un verrouillage.
+    if (audio.state !== 'running') audio.resume().catch(() => { /* prochain toucher */ });
+  } catch {
+    /* audio indisponible */
+  }
+}
+
+/** Bips sonores (décompte de fin de timer). Chaque toucher réactive le son. */
+export function useBeep() {
+  useEffect(() => {
+    document.addEventListener('click', unlockAudio);
+    return () => document.removeEventListener('click', unlockAudio);
+  }, []);
 
   const beep = (freq = 880, dur = 0.15) => {
     try {
-      const ac = ref.current;
-      if (!ac) return;
+      const ac = audio;
+      if (!ac || ac.state !== 'running') return;
       const o = ac.createOscillator();
       const g = ac.createGain();
       o.frequency.value = freq;
@@ -39,7 +46,7 @@ export function useBeep() {
     }
   };
 
-  return { ensure, beep };
+  return { beep };
 }
 
 /** Maintient l'écran allumé pendant une séance active. */

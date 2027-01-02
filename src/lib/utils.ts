@@ -114,6 +114,21 @@ export const uid = (): string => {
   }
 };
 
+/** Égalité de deux objets plats, tableaux de valeurs simples compris. */
+export function sameFlat<T extends object>(a: T, b: T): boolean {
+  const keys = Object.keys(a) as (keyof T)[];
+  return (
+    keys.length === Object.keys(b).length &&
+    keys.every((k) => {
+      const x: unknown = a[k];
+      const y: unknown = b[k];
+      return Array.isArray(x) && Array.isArray(y)
+        ? x.length === y.length && x.every((v, i) => v === y[i])
+        : x === y;
+    })
+  );
+}
+
 export interface PruneResult<T> {
   kept: Record<string, T>;
   removed: Record<string, T>;

@@ -3,9 +3,10 @@ import type { AppData, Combo, Food, NutritionTargets } from '@/types';
 import type { AppDataPatch } from '@/lib/useAppData';
 import { calendarDiff, calendarSpanLabel, dateKey, normName, parseKey } from '@/lib/utils';
 import { useToday } from '@/lib/useToday';
+import { addToLibrary, libraryFoods, removeFromLibrary } from '@/lib/nutrition';
 import { describeAdjustments, parseBilanAdjustments } from '@/lib/bilanImport';
 import { useTheme } from '@/shared/theme/ThemeProvider';
-import { Collapsible, Icon, useConfirm } from '@/shared/ui';
+import { AmountInput, Collapsible, Icon, useConfirm } from '@/shared/ui';
 import { CustomFood } from '../nutrition/CustomFood';
 
 export interface NutritionSettingsProps {
@@ -24,7 +25,7 @@ function FoodEditRow({
 }) {
   const { C } = useTheme();
   const [open, setOpen] = useState(false);
-  const fields: [keyof Food, string][] = [['kcal', 'Cal'], ['p', 'P'], ['c', 'G'], ['f', 'L']];
+  const fields: ['kcal' | 'p' | 'c' | 'f', string][] = [['kcal', 'Cal'], ['p', 'P'], ['c', 'G'], ['f', 'L']];
   return (
     <div className="rounded-xl mb-2 overflow-hidden" style={{ background: C.surf2 }}>
       <div className="flex items-center px-3 py-2.5 gap-2">
@@ -53,10 +54,10 @@ function FoodEditRow({
             {fields.map(([k, label]) => (
               <div key={k}>
                 <div className="text-[10px] mb-1 text-center" style={{ color: C.dim }}>{label}</div>
-                <input
-                  inputMode="decimal"
-                  value={String(food[k] ?? '')}
-                  onChange={(e) => onChange({ [k]: +e.target.value || 0 } as Partial<Food>)}
+                <AmountInput
+                  ariaLabel={`${label} · ${food.name}`}
+                  value={food[k] ?? 0}
+                  onCommit={(n) => onChange({ [k]: n })}
                   className="w-full px-2 py-2 rounded-lg text-center outline-none text-sm"
                   style={{ background: C.surf, color: C.text }}
                 />
@@ -113,7 +114,7 @@ function ComboEditRow({
   };
 
   const addResults = addingFood
-    ? allFoods
+    ? libraryFoods(allFoods)
         .filter((f) => !addQ.trim() || normName(f.name).includes(normName(addQ)))
         .slice(0, 8)
     : [];
@@ -261,7 +262,8 @@ type Section = 'targets' | 'foods' | 'combos' | 'alcool' | 'claude' | null;
 export function NutritionSettings({ data, update }: NutritionSettingsProps) {
   const { C, cardShadow } = useTheme();
   const askConfirm = useConfirm();
-  const foods = data.customFoods || [];
+  const allFoods = data.customFoods || [];
+  const foods = libraryFoods(allFoods);
   const combos = data.combos || [];
   const targets: NutritionTargets = data.targets;
   const [open, setOpen] = useState<Section>(null);
@@ -279,8 +281,8 @@ export function NutritionSettings({ data, update }: NutritionSettingsProps) {
   const setFood = (id: string, patch: Partial<Food>) =>
     update((prev) => ({ customFoods: (prev.customFoods || []).map((f) => (f.id === id ? { ...f, ...patch } : f)) }));
   const delFood = async (f: Food) => {
-    const ok = await askConfirm({ title: "Supprimer l'aliment", message: `Supprimer « ${f.name} » de ta bibliothèque ?` });
-    if (ok) update((prev) => ({ customFoods: (prev.customFoods || []).filter((x) => x.id !== f.id) }));
+    const ok = await askConfirm({ title: "Supprimer l'aliment", message: `Supprimer « ${f.name} » de ta bibliothèque ? Tes repas déjà enregistrés gardent ses calories.` });
+    if (ok) update((prev) => ({ customFoods: removeFromLibrary(prev, f.id) }));
   };
   const delCombo = async (id: string, name: string) => {
     const ok = await askConfirm({ title: 'Supprimer le repas', message: `Supprimer le repas enregistré « ${name} » ?` });
@@ -321,7 +323,8 @@ export function NutritionSettings({ data, update }: NutritionSettingsProps) {
         ...(parsed.repos !== undefined ? { repos: parsed.repos } : {}),
         ...(parsed.water !== undefined ? { water: parsed.water } : {}),
       },
-      lastBilanImport: { date: dateKey(), raw, ...(note ? { note } : {}) },
+      // Note vide et non absente : l'écriture fusionne, l'ancienne resterait.
+      lastBilanImport: { date: dateKey(), raw, note: note || '' },
     }));
     setBilanText('');
     setBilanApplied(true);
@@ -358,10 +361,10 @@ export function NutritionSettings({ data, update }: NutritionSettingsProps) {
           <div className="flex items-center justify-between py-2" style={{ borderTop: `1px solid ${C.line}` }}>
             <span className="text-sm">Objectif eau</span>
             <div className="flex items-center gap-2">
-              <input
-                inputMode="decimal"
-                value={String(targets.water)}
-                onChange={(e) => setTarget('water', +e.target.value || 0)}
+              <AmountInput
+                ariaLabel="Objectif eau en litres"
+                value={targets.water}
+                onCommit={(n) => setTarget('water', n)}
                 className="w-20 px-3 py-1.5 rounded-lg text-sm outline-none text-right"
                 style={{ background: C.surf2, color: C.text, border: `1px solid ${C.line}` }}
               />
@@ -456,7 +459,7 @@ export function NutritionSettings({ data, update }: NutritionSettingsProps) {
         </div>
         {adding && (
           <div className="mb-3">
-            <CustomFood onCreate={(f) => { update((prev) => ({ customFoods: [...(prev.customFoods || []), f] })); setAdding(false); }} />
+            <CustomFood onCreate={(f) => { update((prev) => ({ customFoods: addToLibrary(prev.customFoods || [], f) })); setAdding(false); }} />
           </div>
         )}
         {foods.length > 6 && (
@@ -488,7 +491,7 @@ export function NutritionSettings({ data, update }: NutritionSettingsProps) {
             <ComboEditRow
               key={c.id}
               combo={c}
-              allFoods={foods}
+              allFoods={allFoods}
               onChange={(patch) => setCombo(c.id, patch)}
               onDelete={() => delCombo(c.id, c.name)}
             />

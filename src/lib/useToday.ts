@@ -51,3 +51,19 @@ export function useToday(): string {
 
   return today;
 }
+
+/**
+ * Jour affiché par un écran. S'il montrait « aujourd'hui » quand la date
+ * change, il passe au nouveau jour ; un jour choisi à la main ne bouge pas.
+ * Sans ça, l'app laissée ouverte la nuit enregistrait la saisie du matin sur
+ * la veille.
+ */
+export function useSelectedDay(today: string): [string, (k: string) => void] {
+  const [day, setDay] = useState(today);
+  const [seen, setSeen] = useState(today);
+  if (seen !== today) {
+    setSeen(today);
+    if (day === seen) setDay(today);
+  }
+  return [day, setDay];
+}

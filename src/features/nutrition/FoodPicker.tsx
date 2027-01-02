@@ -4,12 +4,15 @@ import { normName } from '@/lib/utils';
 import { macrosOf } from '@/lib/nutrition';
 import { prefetchCiqual, searchCiqual } from '@/lib/ciqual';
 import { useTheme } from '@/shared/theme/ThemeProvider';
-import { Icon } from '@/shared/ui';
+import { AmountInput, Icon } from '@/shared/ui';
 import { CustomFood } from './CustomFood';
 
 export interface FoodPickerProps {
   mealLabel: string;
+  /** Tous les aliments connus, y compris retirés (repas enregistrés). */
   foods: Food[];
+  /** Aliments proposés dans « Mes aliments ». */
+  library: Food[];
   combos: Combo[];
   onPick: (food: Food, qty: number) => void;
   onPickCombo: (combo: Combo) => void;
@@ -22,6 +25,7 @@ type Tab = 'biblio' | 'off' | 'perso' | 'combos';
 export function FoodPicker({
   mealLabel,
   foods,
+  library,
   combos,
   onPick,
   onPickCombo,
@@ -47,9 +51,13 @@ export function FoodPicker({
       setCiResults([]);
       return;
     }
-    void searchCiqual(q, 60).then((res) => {
-      if (!cancelled) setCiResults(res);
-    });
+    searchCiqual(q, 60)
+      .then((res) => {
+        if (!cancelled) setCiResults(res);
+      })
+      .catch(() => {
+        if (!cancelled) setCiResults([]);
+      });
     return () => {
       cancelled = true;
     };
@@ -61,8 +69,8 @@ export function FoodPicker({
   };
 
   const libFoods = libQ.trim()
-    ? foods.filter((f) => normName(f.name).includes(normName(libQ)))
-    : foods;
+    ? library.filter((f) => normName(f.name).includes(normName(libQ)))
+    : library;
 
   const tabs: [Tab, string][] = [
     ['biblio', 'Mes aliments'],
@@ -240,11 +248,10 @@ export function FoodPicker({
               <Icon name="minus" size={20} />
             </button>
             <div className="w-28">
-              <input
-                type="number"
-                inputMode="decimal"
+              <AmountInput
+                ariaLabel="Quantité"
                 value={qty}
-                onChange={(e) => setQty(Math.max(0, +e.target.value || 0))}
+                onCommit={setQty}
                 className="w-full text-center text-3xl font-bold tabular-nums py-2 rounded-xl outline-none"
                 style={{ background: C.surf, color: C.text }}
               />
@@ -262,8 +269,9 @@ export function FoodPicker({
           </div>
           <button
             onClick={() => onPick(sel, qty)}
+            disabled={!(qty > 0)}
             className="w-full max-w-xs py-4 rounded-2xl font-bold text-lg"
-            style={{ background: dawn, color: '#1A1206', boxShadow: glowShadow() }}
+            style={{ background: dawn, color: '#1A1206', boxShadow: glowShadow(), opacity: qty > 0 ? 1 : 0.5 }}
           >
             Ajouter
           </button>

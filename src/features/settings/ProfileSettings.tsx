@@ -73,9 +73,9 @@ export function ProfileSettings({ data, update }: ProfileSettingsProps) {
     }
   };
 
-  const fields: [keyof Profile, string, 'numeric'][] = [
+  const fields: [keyof Profile, string, 'numeric' | 'decimal'][] = [
     ['height', 'Taille (cm)', 'numeric'],
-    ['weight', 'Poids (kg)', 'numeric'],
+    ['weight', 'Poids (kg)', 'decimal'],
   ];
 
   return (

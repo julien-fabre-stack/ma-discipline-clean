@@ -1,10 +1,11 @@
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef } from 'react';
 import type { AppData } from '@/types';
 import type { AppDataPatch } from '@/lib/useAppData';
 import { DEFAULT_ACTIVITIES, DEFAULT_RDV_TYPES, DEFAULT_STATUSES } from '@/lib/defaults';
-import { activitiesOf, anniversariesOf, anniversaryDaySet, eventsOf, ratioOfDay, statusOf } from '@/lib/agenda';
+import { activitiesOf, anniversariesOf, anniversaryDaySet, eventsOf, perfectStreak, ratioOfDay, statusOf } from '@/lib/agenda';
 import { sportStatus } from '@/lib/workouts';
-import { addDays, calendarDiff, calendarSpanLabel, parseKey } from '@/lib/utils';
+import { addDays, calendarDiff, calendarSpanLabel, parseKey, sameFlat } from '@/lib/utils';
+import { useSelectedDay } from '@/lib/useToday';
 import { formatEuros, savingsTotal } from '@/lib/savings';
 import { useTheme } from '@/shared/theme/ThemeProvider';
 import { Icon } from '@/shared/ui';
@@ -69,6 +70,9 @@ const FriseRow = memo(function FriseRow({
         background: row.bg,
         outline: isSel ? `2px solid ${gold}` : 'none',
         outlineOffset: '-2px',
+        // Lignes hors écran : ni mises en page ni peintes.
+        contentVisibility: 'auto',
+        containIntrinsicSize: `auto ${rowH}px`,
         borderBottom: `1px solid var(--c-line)`,
       }}
     >
@@ -115,24 +119,12 @@ export function SuiviTab({ data, update, today, openSettings }: SuiviTabProps) {
   // de new Date()/dateKey() au render : le streak et la frise suivent le
   // passage de minuit même si la PWA reste ouverte plusieurs jours.
   const Y = parseKey(today).getFullYear();
-  const tk = today;
 
-  const streak = useMemo(() => {
-    let s = 0;
-    let broke = false;
-    const yearStart = `${Y}-01-01`;
-    const all: string[] = [];
-    for (let k = yearStart; k <= `${Y}-12-31`; k = addDays(k, 1)) all.push(k);
-    for (let i = all.length - 1; i >= 0; i--) {
-      const k = all[i];
-      if (k > tk) continue;
-      if (broke) break;
-      if (ratioOfDay(data, k) >= 1) s++;
-      else broke = true;
-    }
-    return s;
+  const streak = useMemo(
+    () => perfectStreak(data, today),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data.days, data.habits, Y, tk]);
+    [data.days, data.habits, today]
+  );
 
   const agenda = data.agenda || {
     statuses: DEFAULT_STATUSES,
@@ -144,7 +136,7 @@ export function SuiviTab({ data, update, today, openSettings }: SuiviTabProps) {
   const statuses = agenda.statuses || [];
   const activities = agenda.activities || [];
   const rdvTypes = agenda.rdvTypes || [];
-  const [selectedDay, setSelectedDay] = useState(today);
+  const [selectedDay, setSelectedDay] = useSelectedDay(today);
   const days = useMemo(() => {
     const start = addDays(today, -60);
     const end = `${Y + 1}-12-31`;
@@ -153,21 +145,31 @@ export function SuiviTab({ data, update, today, openSettings }: SuiviTabProps) {
     return ds;
   }, [today, Y]);
 
+  // Libellés de date : coûteux à formater et identiques toute la journée.
+  const labels = useMemo(() => {
+    const wd = new Intl.DateTimeFormat('fr-FR', { weekday: 'short' });
+    const mo = new Intl.DateTimeFormat('fr-FR', { month: 'short' });
+    return days.map((k) => {
+      const d = parseKey(k);
+      return { label1: wd.format(d), label2: `${d.getDate()} ${mo.format(d)}`, wknd: [0, 6].includes(d.getDay()) };
+    });
+  }, [days]);
+  const prevRows = useRef(new Map<string, RowData>());
+
   // Pré-calcul de toutes les données d'affichage de la frise (une passe).
   // Ne se recalcule que si les données, l'agenda, les jours ou le thème
   // changent — pas à chaque sélection de jour. Chaque ligne reçoit ensuite
   // des primitives stables, ce qui permet à React.memo de faire son travail.
   const rows = useMemo<RowData[]>(() => {
     const annivSet = anniversaryDaySet(data);
-    return days.map((k) => {
+    const out = days.map((k, i) => {
+      const { label1, label2, wknd } = labels[i];
       const st = statusOf(agenda, k);
       const perfect = ratioOfDay(data, k) >= 1 && k <= today;
       const isToday = k === today;
       const sport = sportStatus(data, k);
       const evts = eventsOf(agenda, k);
       const dayActs = activitiesOf(agenda, k);
-      const d = parseKey(k);
-      const wknd = [0, 6].includes(d.getDay());
       const cycColor = sport === 'actif' ? C.ok : sport === 'off' ? '#46405C' : 'transparent';
       const bg = wknd ? C.surf2 : st ? st.color : C.night;
       const txt = !wknd && st ? '#1A1206' : isToday ? C.gold : k < today ? C.text : C.dim;
@@ -185,10 +187,10 @@ export function SuiviTab({ data, update, today, openSettings }: SuiviTabProps) {
       const actColors = activities.map((a) =>
         dayActs.some((x) => x.id === a.id) ? a.color : 'transparent'
       );
-      return {
+      const row: RowData = {
         k,
-        label1: d.toLocaleDateString('fr-FR', { weekday: 'short' }) + '.',
-        label2: `${d.getDate()} ${d.toLocaleDateString('fr-FR', { month: 'short' })}`,
+        label1,
+        label2,
         bg,
         txt,
         cycColor,
@@ -199,15 +201,22 @@ export function SuiviTab({ data, update, today, openSettings }: SuiviTabProps) {
         actColors,
         hasAnniv: annivSet.has(k.slice(5, 10)),
       };
+      // Ligne inchangée → même objet qu'avant : c'est ce qui permet à
+      // React.memo de ne redessiner que les jours réellement modifiés.
+      const before = prevRows.current.get(k);
+      return before && sameFlat(before, row) ? before : row;
     });
+    prevRows.current = new Map(out.map((r) => [r.k, r]));
+    return out;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [days, data, agenda, activities, today, C]);
+  }, [days, labels, data, agenda, activities, today, C]);
 
-  const handleSelectDay = useCallback((k: string) => setSelectedDay(k), []);
+  const handleSelectDay = useCallback((k: string) => setSelectedDay(k), [setSelectedDay]);
   const todayRef = useRef<HTMLButtonElement | null>(null);
   useEffect(() => {
     todayRef.current?.scrollIntoView({ block: 'start' });
-  }, []);
+  }, [today]);
+  const setTodayRef = useCallback((el: HTMLButtonElement | null) => { todayRef.current = el; }, []);
 
   const findNextDay = (pred: (k: string) => boolean): string | null => {
     const i0 = days.indexOf(selectedDay);
@@ -390,7 +399,7 @@ export function SuiviTab({ data, update, today, openSettings }: SuiviTabProps) {
               laneW={LANEW}
               gold={C.gold}
               onSelect={handleSelectDay}
-              rowRef={row.isToday ? (el) => { todayRef.current = el; } : null}
+              rowRef={row.isToday ? setTodayRef : null}
             />
           ))}
         </div>

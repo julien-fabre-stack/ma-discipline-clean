@@ -103,6 +103,19 @@ export function DayPanel({ data, update, dayKey, today }: DayPanelProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // App quittée pendant la frappe : iOS peut la tuer avant la fin du délai.
+  useEffect(() => {
+    const onHide = () => {
+      if (document.visibilityState !== 'hidden' || !noteDebounceRef.current) return;
+      clearTimeout(noteDebounceRef.current);
+      noteDebounceRef.current = null;
+      saveNote(noteTextRef.current, dayKeyRef.current);
+    };
+    document.addEventListener('visibilitychange', onHide);
+    return () => document.removeEventListener('visibilitychange', onHide);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const handleNoteChange = (val: string) => {
     setNoteText(val);
     if (noteDebounceRef.current) clearTimeout(noteDebounceRef.current);

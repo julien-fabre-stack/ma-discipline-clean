@@ -38,7 +38,19 @@ export type SnapshotDecision =
    * lui-même est en retard (écriture perdue : débounce tué par iOS,
    * setDoc échoué…). C'est l'auto-guérison du bug « bloqué au 29 juin ».
    */
-  | 'repush-local';
+  | 'repush-local'
+  /**
+   * Ignorer : même version que l'état affiché (écho de notre propre écriture).
+   * L'appliquer recréerait tout l'état pour rien, et un écho venu d'un cache
+   * incomplet pourrait même l'appauvrir.
+   */
+  | 'ignore-same'
+  /**
+   * Ignorer : cache seul, document absent ou partiel. Sans réponse du serveur
+   * on NE SAIT PAS ce qu'il contient : afficher les valeurs par défaut
+   * permettrait à une simple coche de les écrire par-dessus les vraies données.
+   */
+  | 'wait-server';
 
 export interface SnapshotContext {
   /** True si une modification locale attend son flush (débounce en cours). */
@@ -53,6 +65,10 @@ export interface SnapshotContext {
   fromCache: boolean;
   /** snap.metadata.hasPendingWrites */
   hasPendingWrites: boolean;
+  /** Document absent, ou sans ses champs obligatoires. */
+  incomplete?: boolean;
+  /** True si un état confirmé par le serveur a déjà été appliqué. */
+  serverApplied?: boolean;
 }
 
 /**
@@ -64,13 +80,60 @@ export interface SnapshotContext {
  * 2. Snapshot plus ancien que l'état local → jamais appliqué. S'il vient
  *    du serveur (fromCache=false, pas de pendingWrites), on re-pousse
  *    l'état local pour remettre le serveur à niveau.
- * 3. Sinon → accepté.
+ * 3. Même version → ignoré, sauf la première confirmation du serveur, qui
+ *    peut contenir des modifications faites sur un autre appareil.
+ * 4. Sinon → accepté.
+ * Règle préalable : un cache absent ou partiel n'est jamais appliqué.
  */
 export function decideSnapshot(ctx: SnapshotContext): SnapshotDecision {
+  if (ctx.incomplete && ctx.fromCache) return 'wait-server';
   if (ctx.localDirty && ctx.hasLocalData) return 'ignore-dirty';
   if (ctx.hasLocalData && ctx.incomingUpdatedAt < ctx.localUpdatedAt) {
     if (!ctx.fromCache && !ctx.hasPendingWrites) return 'repush-local';
     return 'ignore-stale';
   }
+  if (
+    ctx.hasLocalData &&
+    ctx.localUpdatedAt > 0 &&
+    ctx.incomingUpdatedAt === ctx.localUpdatedAt &&
+    (ctx.serverApplied || ctx.fromCache || ctx.hasPendingWrites)
+  ) {
+    return 'ignore-same';
+  }
   return 'accept';
+}
+
+/**
+ * Réduit l'état à ce qui a changé depuis `baseline`, dernier état dont on SAIT
+ * que le serveur le contient. Comparaison par référence : chaque écriture de
+ * l'app recopie ce qu'elle modifie et garde les autres références.
+ *
+ * Avant, chaque coche renvoyait tout le document (des centaines de Ko), et un
+ * appareil resté en arrière écrasait les listes modifiées ailleurs.
+ *
+ * - `baseline` null (rien de confirmé) → état complet.
+ * - aucun changement → null (rien à écrire).
+ */
+export function diffForSync<T extends { days: Record<string, unknown> }>(
+  next: T,
+  baseline: T | null
+): Partial<T> | null {
+  if (!baseline) return next;
+  const out: Partial<T> = {};
+  let changed = false;
+  for (const key of Object.keys(next) as (keyof T)[]) {
+    if (next[key] === baseline[key]) continue;
+    if (key === 'days') {
+      const days: Record<string, unknown> = {};
+      for (const k of Object.keys(next.days)) {
+        if (next.days[k] !== baseline.days[k]) days[k] = next.days[k];
+      }
+      if (!Object.keys(days).length) continue;
+      out.days = days as T['days'];
+    } else {
+      out[key] = next[key];
+    }
+    changed = true;
+  }
+  return changed ? out : null;
 }

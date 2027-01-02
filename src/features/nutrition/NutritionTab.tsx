@@ -3,8 +3,9 @@ import type { AppData, Combo, Food, MealEntry, MealKey, Meals } from '@/types';
 import type { AppDataPatch } from '@/lib/useAppData';
 import { MEALS } from '@/lib/defaults';
 import { dayTypeFor } from '@/lib/workouts';
-import { macrosOf, type Macros } from '@/lib/nutrition';
+import { addToLibrary, libraryFoods, macrosOf, type Macros } from '@/lib/nutrition';
 import { addDays, parseKey, uid } from '@/lib/utils';
+import { useSelectedDay } from '@/lib/useToday';
 import { useTheme } from '@/shared/theme/ThemeProvider';
 import { Icon, SwipeRow, useConfirm } from '@/shared/ui';
 import { FoodPicker } from './FoodPicker';
@@ -23,7 +24,7 @@ export function NutritionTab({ data, update, today, openSettings }: NutritionTab
   const { C, dawn, hexA, cardShadow, glowShadow } = useTheme();
   const askConfirm = useConfirm();
   const [view, setView] = useState<'journal' | 'rapports'>('journal');
-  const [viewKey, setViewKey] = useState(today);
+  const [viewKey, setViewKey] = useSelectedDay(today);
   const [openMeal, setOpenMeal] = useState<MealKey | null>(null);
   const [picker, setPicker] = useState<MealKey | null>(null);
   const [saveDraft, setSaveDraft] = useState<MealKey | null>(null);
@@ -128,7 +129,7 @@ export function NutritionTab({ data, update, today, openSettings }: NutritionTab
     },
     { kcal: 0, p: 0, c: 0, f: 0 }
   );
-  const vqr = (v: number) => Math.round((v / target) * 100);
+  const vqr = (v: number) => (target > 0 ? Math.round((v / target) * 100) : 0);
 
   const summary: [string, number, string?][] = [
     ['Lipid', totals.f], ['Glu', totals.c], ['Prot', totals.p],
@@ -298,7 +299,7 @@ export function NutritionTab({ data, update, today, openSettings }: NutritionTab
                 <div className="text-sm tabular-nums" style={{ color: C.dim }}>{water.toFixed(2)} / {data.targets.water} L</div>
               </div>
               <div className="h-2 rounded-full overflow-hidden mb-3" style={{ background: hexA(C.surf2, 0.7) }}>
-                <div className="h-full" style={{ width: `${Math.min(100, (water / data.targets.water) * 100)}%`, background: C.blue }} />
+                <div className="h-full" style={{ width: `${Math.min(100, data.targets.water > 0 ? (water / data.targets.water) * 100 : 0)}%`, background: C.blue }} />
               </div>
               <div className="flex gap-2">
                 <button onClick={() => bumpWater(-0.25)} className="flex-1 py-2 rounded-xl flex items-center justify-center" style={{ background: hexA(C.surf2, 0.7) }}><Icon name="minus" size={16} /></button>
@@ -309,7 +310,7 @@ export function NutritionTab({ data, update, today, openSettings }: NutritionTab
             {picker && (
               <FoodPicker
                 mealLabel={MEALS.find((m) => m[0] === picker)![1]}
-                foods={allFoods} combos={data.combos || []}
+                foods={allFoods} library={libraryFoods(allFoods)} combos={data.combos || []}
                 onClose={() => setPicker(null)}
                 onAddCustom={(f: Food) => update((prev) => ({ customFoods: [...(prev.customFoods || []), f] }))}
                 onPick={(f, q) => {
@@ -318,8 +319,8 @@ export function NutritionTab({ data, update, today, openSettings }: NutritionTab
                   // même aliment CIQUAL ne créent plus de doublon en bibliothèque.
                   update((prev) => {
                     const foods = prev.customFoods || [];
-                    if (foods.some((x) => x.id === f.id)) return prev;
-                    return { customFoods: [...foods, { id: f.id, name: f.name, unit: f.unit, kcal: f.kcal, p: f.p, c: f.c, f: f.f }] };
+                    const next = addToLibrary(foods, f);
+                    return next === foods ? prev : { customFoods: next };
                   });
                   addToMeal(picker, { id: f.id, qty: q });
                   setPicker(null);

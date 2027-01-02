@@ -22,6 +22,12 @@ export function exerciseImageFile(name: string | undefined): string | null {
   if (n.includes('bird') || (n.includes('chien') && n.includes('oiseau'))) return 'bird-dog.jpg';
   if (n.includes('glute') || n.includes('bridge') || /\bpont\b/.test(n) || n.includes('bassin'))
     return 'glute-bridge.jpg';
+  // Testé AVANT « pompe » et « planche » : « Rowing planche » est un renegade row.
+  if (
+    n.includes('renegade') ||
+    (/\brow(ing)?\b/.test(n) && (n.includes('planche') || n.includes('gainage')))
+  )
+    return 'renegade-row.jpg';
   if (n.includes('pompe')) {
     if ((n.includes('torse') || n.includes('buste')) && n.includes('surelev'))
       return 'pompes-torse-souleve.jpg';
@@ -49,6 +55,12 @@ export function exerciseImageFile(name: string | undefined): string | null {
   }
   if (n.includes('wall') || n.includes('chaise')) return 'wall-sit.jpg';
   if (n.includes('mountain') || n.includes('grimpeur')) return 'mountain-climbers.jpg';
+  // Testé AVANT la règle générique « epaule » du shoulder tap. Les développés
+  // couché / incliné / décliné (pectoraux) n'ont pas d'illustration.
+  const isShoulder = ['shoulder', 'epaule', 'militaire', 'military', 'overhead'].some((k) =>
+    n.includes(k),
+  );
+  if (isShoulder && (n.includes('developpe') || n.includes('press'))) return 'developpe-epaule.jpg';
   if (n.includes('shoulder') || n.includes('epaule')) return 'shoulder-tap.jpg';
   if (n.includes('bear') || n.includes('ours') || n.includes('quadrup')) return 'bear-crawling.jpg';
   if (n.includes('medit')) return 'meditation.jpg';

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { Food, FoodUnit } from '@/types';
+import { parseAmount } from '@/lib/savings';
 import { useTheme } from '@/shared/theme/ThemeProvider';
 
 export interface CustomFoodProps {
@@ -18,7 +19,11 @@ interface Draft {
 export function CustomFood({ onCreate }: CustomFoodProps) {
   const { C, dawn } = useTheme();
   const [v, setV] = useState<Draft>({ name: '', unit: 'g', kcal: '', p: '', c: '', f: '' });
-  const ok = Boolean(v.name && v.kcal);
+  // parseAmount accepte la virgule du clavier français ; null = illisible.
+  const nums = { kcal: parseAmount(v.kcal), p: parseAmount(v.p), c: parseAmount(v.c), f: parseAmount(v.f) };
+  const ok = Boolean(
+    v.name.trim() && v.kcal.trim() && Object.values(nums).every((n) => n !== null && n >= 0)
+  );
   const fields: [keyof Draft, string][] = [
     ['kcal', 'Cal*'],
     ['p', 'P'],
@@ -64,12 +69,12 @@ export function CustomFood({ onCreate }: CustomFoodProps) {
         onClick={() =>
           onCreate({
             id: 'c' + Date.now(),
-            name: v.name,
+            name: v.name.trim(),
             unit: v.unit,
-            kcal: +v.kcal || 0,
-            p: +v.p || 0,
-            c: +v.c || 0,
-            f: +v.f || 0,
+            kcal: nums.kcal ?? 0,
+            p: nums.p ?? 0,
+            c: nums.c ?? 0,
+            f: nums.f ?? 0,
           })
         }
         className="w-full py-2.5 rounded-xl font-semibold"

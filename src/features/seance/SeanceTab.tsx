@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import type { AppData } from '@/types';
 import { parseKey } from '@/lib/utils';
-import { cycleLabelFor, getWorkouts, workoutsForDay } from '@/lib/workouts';
+import { cycleLabelFor, expandSession, getWorkouts, workoutsForDay } from '@/lib/workouts';
 import { useTheme } from '@/shared/theme/ThemeProvider';
 import { Collapsible, Icon } from '@/shared/ui';
+import { unlockAudio } from './hooks';
 
 export interface SeanceTabProps {
   data: AppData;
@@ -30,6 +31,11 @@ export function SeanceTab({ data, today, openRunner, openSettings, markSport }: 
   const workouts = getWorkouts(data);
   const wt = data.weekTemplate || {};
   const progWid = data.progress && data.progress.idx > 0 ? data.progress.wid : null;
+  // Le son se débloque ici, dans le toucher : trop tard une fois le lecteur chargé.
+  const launch = (wid: string, idx: number) => {
+    unlockAudio();
+    openRunner(wid, idx);
+  };
   const [openWeek, setOpenWeek] = useState(false);
   const todayWd = parseKey(today).getDay();
   const namesOf = (v: string | string[] | undefined) => {
@@ -84,7 +90,9 @@ export function SeanceTab({ data, today, openRunner, openSettings, markSport }: 
 
         {todayWorkouts.length ? (
           todayWorkouts.map((w) => {
-            const hasProg = progWid === w.id;
+            const stepCount = expandSession(w.items).length;
+            // Étape enregistrée qui n'existe plus (exercices supprimés) : on repart du début.
+            const hasProg = progWid === w.id && data.progress!.idx < stepCount;
             return (
               <div key={w.id} className="rounded-3xl p-5 mb-4" style={glassCard}>
                 <div className="font-bold mb-1">{w.name}</div>
@@ -94,20 +102,30 @@ export function SeanceTab({ data, today, openRunner, openSettings, markSport }: 
                 <div className="flex gap-2">
                   {hasProg && (
                     <button
-                      onClick={() => openRunner(w.id, data.progress!.idx)}
+                      onClick={() => launch(w.id, data.progress!.idx)}
                       className="flex-1 py-3.5 rounded-2xl font-bold flex items-center justify-center gap-2"
                       style={{ background: dawn, color: '#1A1206', boxShadow: glowShadow() }}
                     >
                       <Icon name="play" size={20} /> Reprendre
                     </button>
                   )}
+                  {stepCount === 0 ? (
+                    <button
+                      onClick={openSettings}
+                      className="flex-1 py-3.5 rounded-2xl font-semibold text-sm"
+                      style={{ background: C.surf2, color: C.gold }}
+                    >
+                      Ajoute des exercices dans Réglages → Training
+                    </button>
+                  ) : (
                   <button
-                    onClick={() => openRunner(w.id, 0)}
+                    onClick={() => launch(w.id, 0)}
                     className="flex-1 py-3.5 rounded-2xl font-bold flex items-center justify-center gap-2"
                     style={{ background: hasProg ? C.surf2 : dawn, color: hasProg ? C.text : '#1A1206' }}
                   >
                     <Icon name={hasProg ? 'skip' : 'play'} size={20} /> {hasProg ? 'Recommencer' : 'Démarrer'}
                   </button>
+                  )}
                 </div>
               </div>
             );

@@ -41,6 +41,17 @@ export function ratioOfDay(data: AppData, k: string): number {
   return done / hl;
 }
 
+/**
+ * Jours parfaits consécutifs. La journée en cours s'ajoute dès qu'elle est
+ * complète, mais ne casse pas la série tant qu'elle n'est pas finie.
+ * Le calcul s'arrête au premier jour incomplet, sans limite d'année.
+ */
+export function perfectStreak(data: AppData, today: string): number {
+  let n = ratioOfDay(data, today) >= 1 ? 1 : 0;
+  for (let k = addDays(today, -1); ratioOfDay(data, k) >= 1; k = addDays(k, -1)) n++;
+  return n;
+}
+
 export function cycleStatusOf(agenda: Agenda, k: string): string | null {
   const p = (agenda.periods || []).find(
     (p) => p.kind === 'cycle' && inRange(k, p.start, p.end)

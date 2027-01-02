@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react';
 import type { AppData, SavingsAccount, SavingsCounter } from '@/types';
 import type { AppDataPatch } from '@/lib/useAppData';
 import { uid } from '@/lib/utils';
@@ -8,70 +7,19 @@ import {
   accountsTotal,
   countOccurrences,
   formatEuros,
-  parseAmount,
-  roundCents,
   savingsTotal,
 } from '@/lib/savings';
 import { useTheme } from '@/shared/theme/ThemeProvider';
-import { Icon, useConfirm } from '@/shared/ui';
+import { AmountInput, Icon, useConfirm } from '@/shared/ui';
 
 export interface SavingsSettingsProps {
   data: AppData;
   update: (patch: AppDataPatch) => void;
 }
 
-const fmtInput = (n: number): string => String(n).replace('.', ',');
+const AMOUNT_CLASS = 'w-24 px-3 py-1.5 rounded-lg text-sm outline-none text-right';
 // Données corrompues / anciennes : un montant illisible vaut 0 (jamais NaN à l'écran).
 const num = (n: unknown): number => (typeof n === 'number' && Number.isFinite(n) ? n : 0);
-
-/**
- * Champ de montant : garde sa propre chaîne de saisie (pour taper « 12, » ou
- * « - » sans que le champ se réinitialise) et ne remonte que des nombres
- * valides, arrondis au centime. Une saisie vide vaut 0.
- */
-function AmountInput({
-  value,
-  onCommit,
-  allowNegative = false,
-  className = '',
-  ariaLabel,
-}: {
-  value: number;
-  onCommit: (n: number) => void;
-  allowNegative?: boolean;
-  className?: string;
-  ariaLabel: string;
-}) {
-  const { C } = useTheme();
-  const [str, setStr] = useState(() => fmtInput(value));
-
-  // Resynchronise uniquement si la valeur change de l'extérieur (snapshot
-  // distant) ; une saisie équivalente (« 12, » = 12) n'est pas écrasée.
-  useEffect(() => {
-    setStr((s) => (parseAmount(s) === value ? s : fmtInput(value)));
-  }, [value]);
-
-  const pattern = allowNegative ? /^-?\d*[.,]?\d*$/ : /^\d*[.,]?\d*$/;
-
-  return (
-    <input
-      // Pas de inputMode numérique quand le signe « - » est permis : le
-      // pavé numérique iOS n'a pas de touche moins.
-      inputMode={allowNegative ? undefined : 'decimal'}
-      aria-label={ariaLabel}
-      value={str}
-      onChange={(e) => {
-        const v = e.target.value;
-        if (!pattern.test(v)) return;
-        setStr(v);
-        const n = parseAmount(v);
-        if (n != null) onCommit(roundCents(n));
-      }}
-      className={`px-3 py-1.5 rounded-lg text-sm outline-none text-right ${className}`}
-      style={{ background: C.surf2, color: C.text, border: `1px solid ${C.line}` }}
-    />
-  );
-}
 
 function AccountRow({
   account,
@@ -95,7 +43,7 @@ function AccountRow({
         className="flex-1 min-w-0 px-3 py-1.5 rounded-lg text-sm outline-none"
         style={{ background: C.surf2, color: C.text, border: `1px solid ${C.line}` }}
       />
-      <AmountInput value={num(account.amount)} onCommit={onAmount} className="w-24" ariaLabel={`Montant ${account.name}`} />
+      <AmountInput value={num(account.amount)} onCommit={onAmount} className={AMOUNT_CLASS} ariaLabel={`Montant ${account.name}`} />
       <span className="text-sm" style={{ color: C.dim }}>
         €
       </span>
@@ -210,7 +158,7 @@ export function SavingsSettings({ data, update }: SavingsSettingsProps) {
                 <AmountInput
                   value={num(counter.amount)}
                   onCommit={(n) => patchCounter({ amount: Math.max(0, n) })}
-                  className="w-24"
+                  className={AMOUNT_CLASS}
                   ariaLabel="Montant à chaque occurrence"
                 />
                 <span className="text-sm" style={{ color: C.dim }}>
@@ -247,7 +195,7 @@ export function SavingsSettings({ data, update }: SavingsSettingsProps) {
                   value={num(counter.adjust)}
                   onCommit={(n) => patchCounter({ adjust: n })}
                   allowNegative
-                  className="w-24"
+                  className={AMOUNT_CLASS}
                   ariaLabel="Correction manuelle"
                 />
                 <span className="text-sm" style={{ color: C.dim }}>

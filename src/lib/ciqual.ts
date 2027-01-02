@@ -19,13 +19,15 @@ async function loadCiqual(): Promise<CiqualRow[]> {
       _ciqual = mod.default as CiqualRow[];
       return _ciqual;
     });
+    // Échec réseau : la prochaine recherche doit pouvoir réessayer.
+    _loading.catch(() => { _loading = null; });
   }
   return _loading;
 }
 
 /** Démarre le chargement en arrière-plan (à appeler à l'ouverture du sélecteur). */
 export function prefetchCiqual(): void {
-  void loadCiqual();
+  loadCiqual().catch(() => { /* réessayé à la recherche */ });
 }
 
 function ciqualFood(d: CiqualRow): Food {

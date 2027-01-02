@@ -13,6 +13,7 @@ export interface RunnerProps {
   data: AppData;
   onClose: () => void;
   onProgress?: (idx: number) => void;
+  /** Séance terminée (l'écran de fin reste affiché jusqu'à onClose). */
   onDone?: () => void;
 }
 
@@ -37,7 +38,7 @@ export function Runner({ steps, startIdx = 0, data, onClose, onProgress, onDone 
   const [finished, setFinished] = useState(false);
   const [startTime] = useState(() => new Date());
   const [endTime, setEndTime] = useState<Date | null>(null);
-  const { ensure, beep } = useBeep();
+  const { beep } = useBeep();
 
   const total = steps.length;
   const step = steps[idx];
@@ -65,17 +66,17 @@ export function Runner({ steps, startIdx = 0, data, onClose, onProgress, onDone 
 
   useWakeLock(true);
   useEffect(() => {
-    ensure();
-  }, []);
-  useEffect(() => {
-    if (onProgress) onProgress(idx);
+    if (onProgress && idx < total) onProgress(idx);
   }, [idx]);
   useEffect(() => {
     setRunning(true);
   }, [idx]);
 
-  const advanceIdx = () =>
+  // `from` = étape que l'on quitte : si elle est déjà passée (fin de minuteur
+  // et tap sur « Passer » au même moment), on n'en saute pas une deuxième.
+  const advanceIdx = (from: number) =>
     setIdx((i) => {
+      if (i !== from) return i;
       const ni = Math.min(i + 1, total);
       if (ni >= total) {
         setFinished(true);
@@ -97,11 +98,11 @@ export function Runner({ steps, startIdx = 0, data, onClose, onProgress, onDone 
     },
     onEnd: () => {
       beep(440, 0.7);
-      setTimeout(() => advanceIdx(), 100);
+      setTimeout(() => advanceIdx(idx), 100);
     },
   });
 
-  const next = () => advanceIdx();
+  const next = () => advanceIdx(idx);
   const prev = () => setIdx((i) => Math.max(i - 1, 0));
 
   useEffect(() => {
@@ -149,7 +150,7 @@ export function Runner({ steps, startIdx = 0, data, onClose, onProgress, onDone 
           </div>
         )}
         <button
-          onClick={() => onDone?.()}
+          onClick={onClose}
           className="w-full max-w-xs py-4 rounded-2xl font-bold text-lg"
           style={{ background: dawn, color: '#1A1206', boxShadow: glowShadow() }}
         >

@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { onAuthStateChanged, signOut, type User } from 'firebase/auth';
 import { auth, firebaseReady } from '@/lib/firebase';
+import { loadChunk } from '@/lib/loadChunk';
 import { useAppData, type AppDataPatch } from '@/lib/useAppData';
 import { useOnlineStatus } from '@/lib/useOnlineStatus';
 import { useRingSync } from '@/lib/useRingSync';
@@ -18,13 +19,13 @@ import { SuiviTab } from '@/features/suivi/SuiviTab';
 // Onglets et écrans lourds chargés à la demande (code-splitting).
 // Chaque import() devient un chunk séparé, téléchargé seulement à l'ouverture.
 const NutritionTab = lazy(() =>
-  import('@/features/nutrition/NutritionTab').then((m) => ({ default: m.NutritionTab }))
+  loadChunk(() => import('@/features/nutrition/NutritionTab')).then((m) => ({ default: m.NutritionTab }))
 );
 const Settings = lazy(() =>
-  import('@/features/settings/Settings').then((m) => ({ default: m.Settings }))
+  loadChunk(() => import('@/features/settings/Settings')).then((m) => ({ default: m.Settings }))
 );
 const Runner = lazy(() =>
-  import('@/features/seance/Runner').then((m) => ({ default: m.Runner }))
+  loadChunk(() => import('@/features/seance/Runner')).then((m) => ({ default: m.Runner }))
 );
 type TabKey = 'seance' | 'nutrition' | 'suivi';
 
@@ -234,9 +235,9 @@ function AuthedApp({
            onProgress={(idx) => update({ progress: { wid: runner.wid, idx } })}
            onClose={() => setRunner(null)}
            onDone={() => {
+             // Validé dès la fin, même si l'app est quittée sur l'écran de fin.
              update({ progress: null });
              markSport();
-             setRunner(null);
            }}
          />
        </Suspense>
@@ -356,6 +357,7 @@ export function App() {
          localCacheError={appData.localCacheError}
          syncError={appData.syncError}
          serverReady={appData.serverReady}
+         loadError={appData.loadError}
          onLogout={() => { try { localStorage.removeItem('last_uid'); } catch { /* */ } if (auth) signOut(auth); }}
        />
      </ConfirmProvider>
@@ -374,6 +376,7 @@ function AppGate({
  localCacheError,
  syncError,
  serverReady,
+ loadError,
  onLogout,
 }: {
  authReady: boolean;
@@ -386,6 +389,7 @@ function AppGate({
  localCacheError: boolean;
  syncError: string | null;
  serverReady: boolean;
+ loadError: string | null;
  onLogout: () => void;
 }) {
  const { C } = useTheme();
@@ -415,7 +419,22 @@ function AppGate({
  if (!data) {
    return (
      <div className="min-h-screen flex items-center justify-center" style={{ background: C.night, color: C.dim }}>
-       {online ? 'Synchronisation…' : 'Hors ligne — données indisponibles'}
+       {loadError ? (
+         <div className="text-center px-8">
+           <div style={{ color: C.ember }}>Données inaccessibles ({loadError})</div>
+           <button
+             onClick={() => window.location.reload()}
+             className="mt-4 px-5 py-2.5 rounded-xl font-semibold text-sm"
+             style={{ background: C.surf, color: C.gold }}
+           >
+             Réessayer
+           </button>
+         </div>
+       ) : online ? (
+         'Synchronisation…'
+       ) : (
+         'Hors ligne — données indisponibles'
+       )}
      </div>
    );
  }

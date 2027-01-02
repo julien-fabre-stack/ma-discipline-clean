@@ -44,6 +44,8 @@ export interface Food {
   p: number;
   c: number;
   f: number;
+  /** Retiré de la bibliothèque, mais gardé pour l'historique des repas. */
+  archived?: boolean;
 }
 
 export interface MealEntry {

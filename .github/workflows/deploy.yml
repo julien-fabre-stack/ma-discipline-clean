@@ -1,7 +1,9 @@
 name: Deploy to GitHub Pages
 
-# Déploie automatiquement à chaque push sur main.
+# Vérifie chaque PR (lint, tests, build) et déploie à chaque push sur main.
 on:
+  pull_request:
+    branches: [main]
   push:
     branches: [main]
   workflow_dispatch: # permet aussi un déclenchement manuel depuis l'onglet Actions
@@ -11,9 +13,9 @@ permissions:
   pages: write
   id-token: write
 
-# Empêche deux déploiements simultanés.
+# Un seul run à la fois par branche : une PR n'annule jamais un déploiement.
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -52,15 +54,18 @@ jobs:
         run: npm run build
 
       - name: Setup Pages
+        if: github.event_name != 'pull_request'
         uses: actions/configure-pages@v5
 
       - name: Upload artifact
+        if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
         with:
           path: ./dist
 
   deploy:
     needs: build
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
